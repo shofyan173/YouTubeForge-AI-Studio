@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/project_store.dart';
 import '../domain/studio_project.dart';
+import '../services/render_preflight_service.dart';
 
 class ExportStudioPage extends StatefulWidget {
   const ExportStudioPage({super.key});
@@ -33,6 +34,24 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
     final s = p?.exportSettings ?? const ExportSettings();
     _resolution = s.resolution; _ratio = s.aspectRatio; _format = s.format; _quality = s.quality; _fps = s.frameRate;
   }
+  void _checkRenderReadiness() {
+    final p = _project;
+    if (p == null) return;
+    final result = RenderPreflightService().inspect(p.copyWith(
+      exportSettings: ExportSettings(resolution: _resolution, aspectRatio: _ratio, format: _format, quality: _quality, frameRate: _fps),
+    ));
+    final lines = <String>[
+      result.canRender ? 'Pemeriksaan struktur render lolos.' : 'Render belum siap:',
+      'Frame: ${result.width} × ${result.height} • ${result.frameRate} FPS',
+      'Durasi timeline: ${(result.durationMs / 1000).toStringAsFixed(1)} detik',
+      'Klip visual: ${result.videoClipCount} • klip audio: ${result.audioClipCount}',
+      ...result.errors.map((e) => 'ERROR: $e'),
+      ...result.warnings.map((w) => 'PERINGATAN: $w'),
+      'Catatan: ini pemeriksaan kesiapan data, belum membuat video. Mesin render belum terpasang.',
+    ];
+    setState(() => _message = lines.join('\\n'));
+  }
+
   Future<void> _save() async {
     final p = _project; if (p == null) return;
     setState(() { _busy = true; _message = null; });
@@ -64,6 +83,8 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
       DropdownButtonFormField<int>(value: _fps, decoration: const InputDecoration(labelText: 'Frame rate', border: OutlineInputBorder()), items: const [24, 25, 30, 50, 60].map((v) => DropdownMenuItem(value: v, child: Text('$v FPS'))).toList(), onChanged: (v) => setState(() => _fps = v ?? _fps)),
       const SizedBox(height: 14),
       Card(child: Padding(padding: const EdgeInsets.all(14), child: Text('Perkiraan ukuran frame: ${_resolution.name} • ${_ratio.name} • $_fps FPS. Resolusi keluaran aktual akan bergantung pada sumber media, perangkat, codec, dan memori.'))),
+      OutlinedButton.icon(onPressed: _busy || _project == null ? null : _checkRenderReadiness, icon: const Icon(Icons.fact_check_outlined), label: const Text('Periksa kesiapan render')),
+      const SizedBox(height: 8),
       FilledButton.icon(onPressed: _busy || _project == null ? null : _save, icon: const Icon(Icons.save_outlined), label: const Text('Simpan preset ekspor')),
       if (_message != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
       if (_busy) const LinearProgressIndicator(),
