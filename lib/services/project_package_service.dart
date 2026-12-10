@@ -104,6 +104,11 @@ class ProjectPackageService {
       assets: restoredAssets,
       scenes: project.scenes,
       timeline: project.timeline,
+      subtitles: project.subtitles,
+      characters: project.characters,
+      productAds: project.productAds,
+      thumbnail: project.thumbnail,
+      exportSettings: project.exportSettings,
     );
     await _store.save(restored);
     return restored;
