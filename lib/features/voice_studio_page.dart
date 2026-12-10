@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../data/project_store.dart';
 import '../domain/studio_project.dart';
-import '../domain/ai_provider.dart';
 import '../services/ai_provider_service.dart';
 import '../services/voice_generation_service.dart';
 
-/// Stores narration text and voice direction. Audio synthesis is not claimed.
+/// Stores narration text and voice direction, with explicitly confirmed cloud TTS.
 class VoiceStudioPage extends StatefulWidget {
   const VoiceStudioPage({super.key});
   @override
