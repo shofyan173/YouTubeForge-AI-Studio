@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'features/ai_studio_pages.dart';
 import 'features/studio_module_page.dart';
 import 'features/project_manager_page.dart';
+import 'features/storyboard_studio_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -153,7 +154,7 @@ class StudioHomePage extends StatelessWidget {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(18),
                         onTap: () {
-                          if (index == 0) {
+                          if (index == 1) {\n                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StoryboardStudioPage()));\n                          } else if (index == 0) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiScriptStudioPage()));
                           } else {
                             _showModuleStatus(context, module.name);
