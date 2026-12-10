@@ -149,7 +149,8 @@ class StudioProject {
   final List<StoryScene> scenes;
   final List<TimelineClip> timeline;
   final List<SubtitleCue> subtitles;
-  final List<CharacterProfile> characters;\n  final List<ProductAdBrief> productAds;
+  final List<CharacterProfile> characters;
+  final List<ProductAdBrief> productAds;
   StudioProject copyWith({String? title, String? topic, String? script, String? language, StudioAspectRatio? aspectRatio, StudioResolution? resolution, List<MediaAsset>? assets, List<StoryScene>? scenes, List<TimelineClip>? timeline, List<SubtitleCue>? subtitles, List<CharacterProfile>? characters, List<ProductAdBrief>? productAds, DateTime? updatedAt}) => StudioProject(id: id, title: title ?? this.title, createdAt: createdAt, updatedAt: updatedAt ?? DateTime.now(), topic: topic ?? this.topic, script: script ?? this.script, language: language ?? this.language, aspectRatio: aspectRatio ?? this.aspectRatio, resolution: resolution ?? this.resolution, assets: assets ?? this.assets, scenes: scenes ?? this.scenes, timeline: timeline ?? this.timeline, subtitles: subtitles ?? this.subtitles, characters: characters ?? this.characters, productAds: productAds ?? this.productAds);
   Map<String, Object?> toJson() => {'schemaVersion': 1, 'id': id, 'title': title, 'createdAt': createdAt.toIso8601String(), 'updatedAt': updatedAt.toIso8601String(), 'topic': topic, 'script': script, 'language': language, 'aspectRatio': aspectRatio.name, 'resolution': resolution.name, 'assets': assets.map((e) => e.toJson()).toList(), 'scenes': scenes.map((e) => e.toJson()).toList(), 'timeline': timeline.map((e) => e.toJson()).toList(), 'subtitles': subtitles.map((e) => e.toJson()).toList(), 'characters': characters.map((e) => e.toJson()).toList(), 'productAds': productAds.map((e) => e.toJson()).toList()};
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
