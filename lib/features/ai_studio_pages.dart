@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../domain/ai_provider.dart';
 import '../services/ai_provider_service.dart';
 import '../services/script_generation_service.dart';
@@ -18,6 +19,12 @@ class _AiProviderSettingsPageState extends State<AiProviderSettingsPage> {
   bool _enabled = true;
   bool _busy = false;
   String _status = 'API key disimpan secara lokal di secure storage perangkat.';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
   @override
   void dispose() {
@@ -201,7 +208,10 @@ class _AiScriptStudioPageState extends State<AiScriptStudioPage> {
         const SizedBox(height: 8),
         SelectableText(_result!, style: const TextStyle(height: 1.5)),
         Align(alignment: Alignment.centerRight, child: TextButton.icon(
-          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pilih dan salin teks naskah dari hasil di atas.'))),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: _result!));
+            if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Naskah disalin ke clipboard.')));
+          },
           icon: const Icon(Icons.copy), label: const Text('Salin teks'),
         )),
       ],
