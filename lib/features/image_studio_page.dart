@@ -146,6 +146,9 @@ class _ImageStudioPageState extends State<ImageStudioPage> {
                 narration: scene.narration,
                 durationSeconds: scene.durationSeconds,
                 imageAssetId: assetId,
+                cameraMotion: scene.cameraMotion,
+                motionIntensity: scene.motionIntensity,
+                transition: scene.transition,
               )
             : scene)
         .toList();
