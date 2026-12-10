@@ -29,8 +29,8 @@ class RenderPreflightService {
       StudioResolution.p2160 => 2160,
     };
     final dimensions = switch (settings.aspectRatio) {
-      StudioAspectRatio.landscape16x9 => (baseHeight * 16 ~/ 9, baseHeight),
-      StudioAspectRatio.portrait9x16 => (baseHeight * 9 ~/ 16, baseHeight),
+      StudioAspectRatio.landscape16x9 => (_even(baseHeight * 16 / 9), baseHeight),
+      StudioAspectRatio.portrait9x16 => (_even(baseHeight * 9 / 16), baseHeight),
       StudioAspectRatio.square1x1 => (baseHeight, baseHeight),
     };
     final errors = <String>[];
@@ -53,8 +53,15 @@ class RenderPreflightService {
         errors.add('Klip ${clip.id} merujuk aset yang tidak ditemukan.');
         continue;
       }
+      if (clip.track < 0 || clip.track > 5) {
+        errors.add('Track klip ${clip.id} harus berada pada rentang 1–6.');
+      }
       if (clip.startMs < 0 || clip.durationMs <= 0 || clip.trimStartMs < 0) {
         errors.add('Klip ${clip.id} memiliki posisi, trim, atau durasi tidak valid.');
+      }
+      if (clip.fadeInMs < 0 || clip.fadeOutMs < 0 ||
+          clip.fadeInMs > clip.durationMs || clip.fadeOutMs > clip.durationMs) {
+        errors.add('Fade klip ${clip.id} tidak boleh negatif atau melebihi durasi klip.');
       }
       if (!clip.volume.isFinite || clip.volume < 0 || clip.volume > 1) {
         errors.add('Volume klip ${clip.id} harus berada pada rentang 0–100%.');
@@ -92,5 +99,10 @@ class RenderPreflightService {
       errors: errors,
       warnings: warnings,
     );
+  }
+
+  int _even(double value) {
+    final rounded = value.round();
+    return rounded.isEven ? rounded : rounded + 1;
   }
 }
