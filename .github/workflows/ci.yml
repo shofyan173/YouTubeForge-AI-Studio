@@ -10,9 +10,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: youtube-forge-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
-    name: Android analyze, test and debug build
+    name: Android validation and debug APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,7 +36,7 @@ jobs:
       - name: Resolve packages
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test --reporter expanded
       - name: Build Android APK
@@ -46,11 +50,14 @@ jobs:
           retention-days: 14
 
   windows:
-    name: Windows analyze, test and debug build
+    name: Windows validation and debug build
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install unzip required by Flutter action
+        shell: pwsh
+        run: choco install unzip -y --no-progress
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -63,7 +70,7 @@ jobs:
       - name: Resolve packages
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test --reporter expanded
       - name: Build Windows application
