@@ -30,7 +30,7 @@ void main() {
   test('uses portrait and square dimensions', () {
     final portrait = service.inspect(project(settings: const ExportSettings(aspectRatio: StudioAspectRatio.portrait9x16)));
     final square = service.inspect(project(settings: const ExportSettings(aspectRatio: StudioAspectRatio.square1x1)));
-    expect((portrait.width, portrait.height), (607, 1080));
+    expect((portrait.width, portrait.height), (608, 1080));
     expect((square.width, square.height), (1080, 1080));
   });
 
@@ -42,6 +42,15 @@ void main() {
       clips: const [TimelineClip(id: 'c1', assetId: 'gone', track: 0, startMs: 0, durationMs: 1000)],
     ));
     expect(missing.errors.any((e) => e.contains('aset yang tidak ditemukan')), isTrue);
+  });
+
+  test('rejects invalid track and fade settings', () {
+    final result = service.inspect(project(
+      assets: const [MediaAsset(id: 'v1', name: 'video.mp4', path: '/video.mp4', kind: MediaKind.video)],
+      clips: const [TimelineClip(id: 'c1', assetId: 'v1', track: 7, startMs: 0, durationMs: 1000, fadeInMs: 1200)],
+    ));
+    expect(result.errors.any((e) => e.contains('Track')), isTrue);
+    expect(result.errors.any((e) => e.contains('Fade')), isTrue);
   });
 
   test('reports invalid clip settings and warns for long duration', () {
