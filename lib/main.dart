@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'features/ai_studio_pages.dart';
+import 'features/studio_module_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -189,7 +190,7 @@ class StudioHomePage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(16),
                     child: Text(
-                      'Ini adalah kerangka awal. Modul produksi, penyimpanan proyek, integrasi AI, editor timeline, dan mesin rendering akan diimplementasikan dan diuji sebelum dinyatakan siap digunakan.',
+                      'Ruang kerja untuk seluruh 14 modul kini tersedia di navigasi. Integrasi mesin produksi media, penyimpanan lintas modul, serta pengujian Android dan Windows masih berlangsung; modul belum dinyatakan siap produksi.',
                       style: TextStyle(color: Color(0xFFB8BAC8), height: 1.5),
                     ),
                   ),
