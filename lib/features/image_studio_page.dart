@@ -273,7 +273,7 @@ class _ImageStudioPageState extends State<ImageStudioPage> {
             if (exists)
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.file(file!, fit: BoxFit.contain, height: 240),
+                child: Image.file(file, fit: BoxFit.contain, height: 240),
               )
             else
               const Text('File gambar tidak ditemukan pada penyimpanan lokal.'),
