@@ -37,8 +37,8 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
       setState(() {
         _projects = projects;
         final selectedId = _project?.id;
-        _project = projects.where((p) => p.id == selectedId).firstOrNull ??
-            (projects.isEmpty ? null : projects.first);
+        final matches = projects.where((p) => p.id == selectedId);
+        _project = matches.isNotEmpty ? matches.first : (projects.isEmpty ? null : projects.first);
         final assets = _project?.assets ?? const <MediaAsset>[];
         if (!assets.any((a) => a.id == _assetId)) {
           _assetId = assets.isEmpty ? null : assets.first.id;
@@ -131,7 +131,8 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
               items: _projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.title))).toList(),
               onChanged: _busy ? null : (id) {
                 setState(() {
-                  _project = _projects.where((p) => p.id == id).firstOrNull;
+                  final matches = _projects.where((p) => p.id == id);
+                  _project = matches.isEmpty ? null : matches.first;
                   _assetId = _project?.assets.isNotEmpty == true ? _project!.assets.first.id : null;
                 });
               },
@@ -162,7 +163,8 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
             const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('Belum ada klip pada timeline.')))
           else
             ...clips.map((clip) {
-              final asset = assets.where((a) => a.id == clip.assetId).firstOrNull;
+              final matches = assets.where((a) => a.id == clip.assetId);
+              final asset = matches.isEmpty ? null : matches.first;
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -211,7 +213,7 @@ class _ClipEditor extends StatelessWidget {
       _slider('Trim awal', clip.trimStartMs ~/ 1000, 0, 300, (v) => onChanged(_copy(trimStartMs: v * 1000))),
       _slider('Durasi', (clip.durationMs ~/ 1000).clamp(1, 600), 1, 600, (v) => onChanged(_copy(durationMs: v * 1000))),
       Text('Volume ${(clip.volume * 100).round()}%'),
-      Slider(value: clip.volume.clamp(0, 1), min: 0, max: 1, divisions: 20, onChanged: enabled ? (v) => onChanged(_copy(volume: v)) : null),
+      Slider(value: clip.volume.clamp(0.0, 1.0).toDouble(), min: 0, max: 1, divisions: 20, onChanged: enabled ? (v) => onChanged(_copy(volume: v)) : null),
     ]);
   }
 
