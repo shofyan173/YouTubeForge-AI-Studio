@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'features/ai_studio_pages.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,7 +72,7 @@ class StudioHomePage extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Pengaturan',
-            onPressed: () {},
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiProviderSettingsPage())),
             icon: const Icon(Icons.settings_outlined),
           ),
           const SizedBox(width: 8),
@@ -149,7 +150,13 @@ class StudioHomePage extends StatelessWidget {
                     return Card(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(18),
-                        onTap: () => _showModuleStatus(context, module.name),
+                        onTap: () {
+                          if (index == 0) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiScriptStudioPage()));
+                          } else {
+                            _showModuleStatus(context, module.name);
+                          }
+                        },
                         child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Column(
