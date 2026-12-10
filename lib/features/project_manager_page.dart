@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/project_store.dart';
 import '../domain/studio_project.dart';
+import '../services/media_import_service.dart';
 
 class ProjectManagerPage extends StatefulWidget {
   const ProjectManagerPage({super.key});
@@ -10,6 +11,8 @@ class ProjectManagerPage extends StatefulWidget {
 
 class _ProjectManagerPageState extends State<ProjectManagerPage> {
   final _store = ProjectStore();
+  final _mediaImport = MediaImportService();
+  String? _selectedProjectId;
   final _title = TextEditingController();
   List<StudioProject> _projects = [];
   bool _busy = false;
@@ -61,7 +64,7 @@ class _ProjectManagerPageState extends State<ProjectManagerPage> {
     }
   }
 
-  Future<void> _delete(StudioProject project) async {
+  Future<void> _importMedia(StudioProject project) async {\n    setState(() { _busy = true; _error = null; });\n    try {\n      final assets = await _mediaImport.pickAndImport(project.id);\n      if (assets.isNotEmpty) {\n        await _store.save(project.copyWith(assets: [...project.assets, ...assets]));\n      }\n      await _refresh();\n    } catch (e) {\n      if (mounted) setState(() => _error = 'Gagal mengimpor media: $e');\n    } finally {\n      if (mounted) setState(() => _busy = false);\n    }\n  }\n\n  Future<void> _delete(StudioProject project) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
