@@ -141,8 +141,30 @@ class ProductAdBrief {
   );
 }
 
+class ThumbnailDesign {
+  const ThumbnailDesign({this.title = '', this.subtitle = '', this.imageAssetId, this.layout = 'Klasik', this.textColor = '#FFFFFF', this.backgroundColor = '#171923'});
+  final String title, subtitle, layout, textColor, backgroundColor;
+  final String? imageAssetId;
+  Map<String, Object?> toJson() => {'title': title, 'subtitle': subtitle, 'imageAssetId': imageAssetId, 'layout': layout, 'textColor': textColor, 'backgroundColor': backgroundColor};
+  factory ThumbnailDesign.fromJson(Map<String, dynamic> j) => ThumbnailDesign(title: j['title'] as String? ?? '', subtitle: j['subtitle'] as String? ?? '', imageAssetId: j['imageAssetId'] as String?, layout: j['layout'] as String? ?? 'Klasik', textColor: j['textColor'] as String? ?? '#FFFFFF', backgroundColor: j['backgroundColor'] as String? ?? '#171923');
+}
+
+class ExportSettings {
+  const ExportSettings({this.resolution = StudioResolution.p1080, this.aspectRatio = StudioAspectRatio.landscape16x9, this.format = 'MP4', this.quality = 'Tinggi', this.frameRate = 30});
+  final StudioResolution resolution;
+  final StudioAspectRatio aspectRatio;
+  final String format, quality;
+  final int frameRate;
+  Map<String, Object?> toJson() => {'resolution': resolution.name, 'aspectRatio': aspectRatio.name, 'format': format, 'quality': quality, 'frameRate': frameRate};
+  factory ExportSettings.fromJson(Map<String, dynamic> j) => ExportSettings(
+    resolution: StudioResolution.values.firstWhere((v) => v.name == j['resolution'], orElse: () => StudioResolution.p1080),
+    aspectRatio: StudioAspectRatio.values.firstWhere((v) => v.name == j['aspectRatio'], orElse: () => StudioAspectRatio.landscape16x9),
+    format: j['format'] as String? ?? 'MP4', quality: j['quality'] as String? ?? 'Tinggi', frameRate: (j['frameRate'] as num?)?.toInt() ?? 30,
+  );
+}
+
 class StudioProject {
-  const StudioProject({required this.id, required this.title, required this.createdAt, required this.updatedAt, this.topic = '', this.script = '', this.language = 'id', this.aspectRatio = StudioAspectRatio.landscape16x9, this.resolution = StudioResolution.p1080, this.assets = const [], this.scenes = const [], this.timeline = const [], this.subtitles = const [], this.characters = const [], this.productAds = const []});
+  const StudioProject({required this.id, required this.title, required this.createdAt, required this.updatedAt, this.topic = '', this.script = '', this.language = 'id', this.aspectRatio = StudioAspectRatio.landscape16x9, this.resolution = StudioResolution.p1080, this.assets = const [], this.scenes = const [], this.timeline = const [], this.subtitles = const [], this.characters = const [], this.productAds = const [], this.thumbnail = const ThumbnailDesign(), this.exportSettings = const ExportSettings()});
   final String id, title, topic, script, language;
   final DateTime createdAt, updatedAt;
   final StudioAspectRatio aspectRatio;
@@ -152,13 +174,13 @@ class StudioProject {
   final List<TimelineClip> timeline;
   final List<SubtitleCue> subtitles;
   final List<CharacterProfile> characters;
-  final List<ProductAdBrief> productAds;
-  StudioProject copyWith({String? title, String? topic, String? script, String? language, StudioAspectRatio? aspectRatio, StudioResolution? resolution, List<MediaAsset>? assets, List<StoryScene>? scenes, List<TimelineClip>? timeline, List<SubtitleCue>? subtitles, List<CharacterProfile>? characters, List<ProductAdBrief>? productAds, DateTime? updatedAt}) => StudioProject(id: id, title: title ?? this.title, createdAt: createdAt, updatedAt: updatedAt ?? DateTime.now(), topic: topic ?? this.topic, script: script ?? this.script, language: language ?? this.language, aspectRatio: aspectRatio ?? this.aspectRatio, resolution: resolution ?? this.resolution, assets: assets ?? this.assets, scenes: scenes ?? this.scenes, timeline: timeline ?? this.timeline, subtitles: subtitles ?? this.subtitles, characters: characters ?? this.characters, productAds: productAds ?? this.productAds);
-  Map<String, Object?> toJson() => {'schemaVersion': 1, 'id': id, 'title': title, 'createdAt': createdAt.toIso8601String(), 'updatedAt': updatedAt.toIso8601String(), 'topic': topic, 'script': script, 'language': language, 'aspectRatio': aspectRatio.name, 'resolution': resolution.name, 'assets': assets.map((e) => e.toJson()).toList(), 'scenes': scenes.map((e) => e.toJson()).toList(), 'timeline': timeline.map((e) => e.toJson()).toList(), 'subtitles': subtitles.map((e) => e.toJson()).toList(), 'characters': characters.map((e) => e.toJson()).toList(), 'productAds': productAds.map((e) => e.toJson()).toList()};
+  final List<ProductAdBrief> productAds;\n  final ThumbnailDesign thumbnail;\n  final ExportSettings exportSettings;
+  StudioProject copyWith({String? title, String? topic, String? script, String? language, StudioAspectRatio? aspectRatio, StudioResolution? resolution, List<MediaAsset>? assets, List<StoryScene>? scenes, List<TimelineClip>? timeline, List<SubtitleCue>? subtitles, List<CharacterProfile>? characters, List<ProductAdBrief>? productAds, ThumbnailDesign? thumbnail, ExportSettings? exportSettings, DateTime? updatedAt}) => StudioProject(id: id, title: title ?? this.title, createdAt: createdAt, updatedAt: updatedAt ?? DateTime.now(), topic: topic ?? this.topic, script: script ?? this.script, language: language ?? this.language, aspectRatio: aspectRatio ?? this.aspectRatio, resolution: resolution ?? this.resolution, assets: assets ?? this.assets, scenes: scenes ?? this.scenes, timeline: timeline ?? this.timeline, subtitles: subtitles ?? this.subtitles, characters: characters ?? this.characters, productAds: productAds ?? this.productAds, thumbnail: thumbnail ?? this.thumbnail, exportSettings: exportSettings ?? this.exportSettings);
+  Map<String, Object?> toJson() => {'schemaVersion': 1, 'id': id, 'title': title, 'createdAt': createdAt.toIso8601String(), 'updatedAt': updatedAt.toIso8601String(), 'topic': topic, 'script': script, 'language': language, 'aspectRatio': aspectRatio.name, 'resolution': resolution.name, 'assets': assets.map((e) => e.toJson()).toList(), 'scenes': scenes.map((e) => e.toJson()).toList(), 'timeline': timeline.map((e) => e.toJson()).toList(), 'subtitles': subtitles.map((e) => e.toJson()).toList(), 'characters': characters.map((e) => e.toJson()).toList(), 'productAds': productAds.map((e) => e.toJson()).toList(), 'thumbnail': thumbnail.toJson(), 'exportSettings': exportSettings.toJson()};
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
   factory StudioProject.fromJson(Map<String, dynamic> j) {
     if ((j['schemaVersion'] as num?)?.toInt() != 1) throw const FormatException('Versi format proyek tidak didukung.');
-    return StudioProject(id: j['id'] as String, title: j['title'] as String, createdAt: DateTime.parse(j['createdAt'] as String), updatedAt: DateTime.parse(j['updatedAt'] as String), topic: j['topic'] as String? ?? '', script: j['script'] as String? ?? '', language: j['language'] as String? ?? 'id', aspectRatio: StudioAspectRatio.values.firstWhere((v) => v.name == j['aspectRatio']), resolution: StudioResolution.values.firstWhere((v) => v.name == j['resolution']), assets: (j['assets'] as List? ?? []).map((e) => MediaAsset.fromJson(Map<String, dynamic>.from(e as Map))).toList(), scenes: (j['scenes'] as List? ?? []).map((e) => StoryScene.fromJson(Map<String, dynamic>.from(e as Map))).toList(), timeline: (j['timeline'] as List? ?? []).map((e) => TimelineClip.fromJson(Map<String, dynamic>.from(e as Map))).toList(), subtitles: (j['subtitles'] as List? ?? []).map((e) => SubtitleCue.fromJson(Map<String, dynamic>.from(e as Map))).toList(), characters: (j['characters'] as List? ?? []).map((e) => CharacterProfile.fromJson(Map<String, dynamic>.from(e as Map))).toList(), productAds: (j['productAds'] as List? ?? []).map((e) => ProductAdBrief.fromJson(Map<String, dynamic>.from(e as Map))).toList());
+    return StudioProject(id: j['id'] as String, title: j['title'] as String, createdAt: DateTime.parse(j['createdAt'] as String), updatedAt: DateTime.parse(j['updatedAt'] as String), topic: j['topic'] as String? ?? '', script: j['script'] as String? ?? '', language: j['language'] as String? ?? 'id', aspectRatio: StudioAspectRatio.values.firstWhere((v) => v.name == j['aspectRatio']), resolution: StudioResolution.values.firstWhere((v) => v.name == j['resolution']), assets: (j['assets'] as List? ?? []).map((e) => MediaAsset.fromJson(Map<String, dynamic>.from(e as Map))).toList(), scenes: (j['scenes'] as List? ?? []).map((e) => StoryScene.fromJson(Map<String, dynamic>.from(e as Map))).toList(), timeline: (j['timeline'] as List? ?? []).map((e) => TimelineClip.fromJson(Map<String, dynamic>.from(e as Map))).toList(), subtitles: (j['subtitles'] as List? ?? []).map((e) => SubtitleCue.fromJson(Map<String, dynamic>.from(e as Map))).toList(), characters: (j['characters'] as List? ?? []).map((e) => CharacterProfile.fromJson(Map<String, dynamic>.from(e as Map))).toList(), productAds: (j['productAds'] as List? ?? []).map((e) => ProductAdBrief.fromJson(Map<String, dynamic>.from(e as Map))).toList(), thumbnail: ThumbnailDesign.fromJson(Map<String, dynamic>.from(j['thumbnail'] as Map? ?? {})), exportSettings: ExportSettings.fromJson(Map<String, dynamic>.from(j['exportSettings'] as Map? ?? {})));
   }
   factory StudioProject.decode(String source) => StudioProject.fromJson(jsonDecode(source) as Map<String, dynamic>);
 }
