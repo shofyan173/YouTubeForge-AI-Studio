@@ -46,7 +46,7 @@ class _VoiceStudioPageState extends State<VoiceStudioPage> {
     _tts.setCompletionHandler(() {
       if (mounted) setState(() => _speaking = false);
     });
-    _tts.setCancelHandler((_) {
+    _tts.setCancelHandler(() {
       if (mounted) setState(() => _speaking = false);
     });
     _tts.setErrorHandler((message) {
