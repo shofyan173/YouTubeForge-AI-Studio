@@ -154,10 +154,16 @@ class StudioHomePage extends StatelessWidget {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(18),
                         onTap: () {
-                          if (index == 1) {\n                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StoryboardStudioPage()));\n                          } else if (index == 0) {
+                          if (index == 1) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StoryboardStudioPage()));
+                          } else if (index == 0) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiScriptStudioPage()));
+                          } else if (index == 10) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProjectManagerPage()));
+                          } else if (index == 11) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiProviderSettingsPage()));
                           } else {
-                            _showModuleStatus(context, module.name);
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => StudioModulePage(module: module.name)));
                           }
                         },
                         child: Padding(
