@@ -96,8 +96,51 @@ class CharacterProfile {
   );
 }
 
+class ProductAdBrief {
+  const ProductAdBrief({
+    required this.id,
+    required this.productName,
+    required this.productFacts,
+    this.targetAudience = '',
+    this.callToAction = '',
+    this.tone = 'UGC',
+    this.language = 'Indonesia',
+    this.durationSeconds = 30,
+    this.aspectRatio = '9:16',
+    this.characterId,
+    this.productImageAssetId,
+  });
+
+  final String id, productName, productFacts, targetAudience, callToAction;
+  final String tone, language, aspectRatio;
+  final int durationSeconds;
+  final String? characterId, productImageAssetId;
+
+  Map<String, Object?> toJson() => {
+    'id': id, 'productName': productName, 'productFacts': productFacts,
+    'targetAudience': targetAudience, 'callToAction': callToAction,
+    'tone': tone, 'language': language, 'durationSeconds': durationSeconds,
+    'aspectRatio': aspectRatio, 'characterId': characterId,
+    'productImageAssetId': productImageAssetId,
+  };
+
+  factory ProductAdBrief.fromJson(Map<String, dynamic> j) => ProductAdBrief(
+    id: j['id'] as String,
+    productName: j['productName'] as String,
+    productFacts: j['productFacts'] as String,
+    targetAudience: j['targetAudience'] as String? ?? '',
+    callToAction: j['callToAction'] as String? ?? '',
+    tone: j['tone'] as String? ?? 'UGC',
+    language: j['language'] as String? ?? 'Indonesia',
+    durationSeconds: (j['durationSeconds'] as num?)?.toInt() ?? 30,
+    aspectRatio: j['aspectRatio'] as String? ?? '9:16',
+    characterId: j['characterId'] as String?,
+    productImageAssetId: j['productImageAssetId'] as String?,
+  );
+}
+
 class StudioProject {
-  const StudioProject({required this.id, required this.title, required this.createdAt, required this.updatedAt, this.topic = '', this.script = '', this.language = 'id', this.aspectRatio = StudioAspectRatio.landscape16x9, this.resolution = StudioResolution.p1080, this.assets = const [], this.scenes = const [], this.timeline = const [], this.subtitles = const [], this.characters = const []});
+  const StudioProject({required this.id, required this.title, required this.createdAt, required this.updatedAt, this.topic = '', this.script = '', this.language = 'id', this.aspectRatio = StudioAspectRatio.landscape16x9, this.resolution = StudioResolution.p1080, this.assets = const [], this.scenes = const [], this.timeline = const [], this.subtitles = const [], this.characters = const [], this.productAds = const []});
   final String id, title, topic, script, language;
   final DateTime createdAt, updatedAt;
   final StudioAspectRatio aspectRatio;
@@ -106,13 +149,13 @@ class StudioProject {
   final List<StoryScene> scenes;
   final List<TimelineClip> timeline;
   final List<SubtitleCue> subtitles;
-  final List<CharacterProfile> characters;
-  StudioProject copyWith({String? title, String? topic, String? script, String? language, StudioAspectRatio? aspectRatio, StudioResolution? resolution, List<MediaAsset>? assets, List<StoryScene>? scenes, List<TimelineClip>? timeline, List<SubtitleCue>? subtitles, List<CharacterProfile>? characters, DateTime? updatedAt}) => StudioProject(id: id, title: title ?? this.title, createdAt: createdAt, updatedAt: updatedAt ?? DateTime.now(), topic: topic ?? this.topic, script: script ?? this.script, language: language ?? this.language, aspectRatio: aspectRatio ?? this.aspectRatio, resolution: resolution ?? this.resolution, assets: assets ?? this.assets, scenes: scenes ?? this.scenes, timeline: timeline ?? this.timeline, subtitles: subtitles ?? this.subtitles, characters: characters ?? this.characters);
-  Map<String, Object?> toJson() => {'schemaVersion': 1, 'id': id, 'title': title, 'createdAt': createdAt.toIso8601String(), 'updatedAt': updatedAt.toIso8601String(), 'topic': topic, 'script': script, 'language': language, 'aspectRatio': aspectRatio.name, 'resolution': resolution.name, 'assets': assets.map((e) => e.toJson()).toList(), 'scenes': scenes.map((e) => e.toJson()).toList(), 'timeline': timeline.map((e) => e.toJson()).toList(), 'subtitles': subtitles.map((e) => e.toJson()).toList(), 'characters': characters.map((e) => e.toJson()).toList()};
+  final List<CharacterProfile> characters;\n  final List<ProductAdBrief> productAds;
+  StudioProject copyWith({String? title, String? topic, String? script, String? language, StudioAspectRatio? aspectRatio, StudioResolution? resolution, List<MediaAsset>? assets, List<StoryScene>? scenes, List<TimelineClip>? timeline, List<SubtitleCue>? subtitles, List<CharacterProfile>? characters, List<ProductAdBrief>? productAds, DateTime? updatedAt}) => StudioProject(id: id, title: title ?? this.title, createdAt: createdAt, updatedAt: updatedAt ?? DateTime.now(), topic: topic ?? this.topic, script: script ?? this.script, language: language ?? this.language, aspectRatio: aspectRatio ?? this.aspectRatio, resolution: resolution ?? this.resolution, assets: assets ?? this.assets, scenes: scenes ?? this.scenes, timeline: timeline ?? this.timeline, subtitles: subtitles ?? this.subtitles, characters: characters ?? this.characters, productAds: productAds ?? this.productAds);
+  Map<String, Object?> toJson() => {'schemaVersion': 1, 'id': id, 'title': title, 'createdAt': createdAt.toIso8601String(), 'updatedAt': updatedAt.toIso8601String(), 'topic': topic, 'script': script, 'language': language, 'aspectRatio': aspectRatio.name, 'resolution': resolution.name, 'assets': assets.map((e) => e.toJson()).toList(), 'scenes': scenes.map((e) => e.toJson()).toList(), 'timeline': timeline.map((e) => e.toJson()).toList(), 'subtitles': subtitles.map((e) => e.toJson()).toList(), 'characters': characters.map((e) => e.toJson()).toList(), 'productAds': productAds.map((e) => e.toJson()).toList()};
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
   factory StudioProject.fromJson(Map<String, dynamic> j) {
     if ((j['schemaVersion'] as num?)?.toInt() != 1) throw const FormatException('Versi format proyek tidak didukung.');
-    return StudioProject(id: j['id'] as String, title: j['title'] as String, createdAt: DateTime.parse(j['createdAt'] as String), updatedAt: DateTime.parse(j['updatedAt'] as String), topic: j['topic'] as String? ?? '', script: j['script'] as String? ?? '', language: j['language'] as String? ?? 'id', aspectRatio: StudioAspectRatio.values.firstWhere((v) => v.name == j['aspectRatio']), resolution: StudioResolution.values.firstWhere((v) => v.name == j['resolution']), assets: (j['assets'] as List? ?? []).map((e) => MediaAsset.fromJson(Map<String, dynamic>.from(e as Map))).toList(), scenes: (j['scenes'] as List? ?? []).map((e) => StoryScene.fromJson(Map<String, dynamic>.from(e as Map))).toList(), timeline: (j['timeline'] as List? ?? []).map((e) => TimelineClip.fromJson(Map<String, dynamic>.from(e as Map))).toList(), subtitles: (j['subtitles'] as List? ?? []).map((e) => SubtitleCue.fromJson(Map<String, dynamic>.from(e as Map))).toList(), characters: (j['characters'] as List? ?? []).map((e) => CharacterProfile.fromJson(Map<String, dynamic>.from(e as Map))).toList());
+    return StudioProject(id: j['id'] as String, title: j['title'] as String, createdAt: DateTime.parse(j['createdAt'] as String), updatedAt: DateTime.parse(j['updatedAt'] as String), topic: j['topic'] as String? ?? '', script: j['script'] as String? ?? '', language: j['language'] as String? ?? 'id', aspectRatio: StudioAspectRatio.values.firstWhere((v) => v.name == j['aspectRatio']), resolution: StudioResolution.values.firstWhere((v) => v.name == j['resolution']), assets: (j['assets'] as List? ?? []).map((e) => MediaAsset.fromJson(Map<String, dynamic>.from(e as Map))).toList(), scenes: (j['scenes'] as List? ?? []).map((e) => StoryScene.fromJson(Map<String, dynamic>.from(e as Map))).toList(), timeline: (j['timeline'] as List? ?? []).map((e) => TimelineClip.fromJson(Map<String, dynamic>.from(e as Map))).toList(), subtitles: (j['subtitles'] as List? ?? []).map((e) => SubtitleCue.fromJson(Map<String, dynamic>.from(e as Map))).toList(), characters: (j['characters'] as List? ?? []).map((e) => CharacterProfile.fromJson(Map<String, dynamic>.from(e as Map))).toList(), productAds: (j['productAds'] as List? ?? []).map((e) => ProductAdBrief.fromJson(Map<String, dynamic>.from(e as Map))).toList());
   }
   factory StudioProject.decode(String source) => StudioProject.fromJson(jsonDecode(source) as Map<String, dynamic>);
 }
