@@ -28,6 +28,11 @@ void main() {
     expect(restored.characters.single.name, 'Alya');
     expect(restored.characters.single.referenceAssetIds, ['photo-1']);
     expect(restored.characters.single.approved, isTrue);
+    final ad = ProductAdBrief(id: 'ad1', productName: 'Kopi', productFacts: 'Arabika 100%', characterId: 'char-1', productImageAssetId: 'photo-1');
+    final withAd = StudioProject(id: 'p2', title: 'Ad test', createdAt: now, updatedAt: now, productAds: [ad]);
+    final restoredAd = StudioProject.decode(withAd.encode());
+    expect(restoredAd.productAds.single.productName, 'Kopi');
+    expect(restoredAd.productAds.single.characterId, 'char-1');
   });
 
   test('old projects without character library remain readable', () {
