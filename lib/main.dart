@@ -11,6 +11,8 @@ import 'features/product_advertisement_page.dart';
 import 'features/image_studio_page.dart';
 import 'features/voice_studio_page.dart';
 import 'features/motion_studio_page.dart';
+import 'features/thumbnail_studio_page.dart';
+import 'features/export_studio_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -178,6 +180,10 @@ class StudioHomePage extends StatelessWidget {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SubtitleStudioPage()));
                           } else if (index == 7) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AudioStudioPage()));
+                          } else if (index == 8) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ThumbnailStudioPage()));
+                          } else if (index == 9) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ExportStudioPage()));
                           } else if (index == 10) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProjectManagerPage()));
                           } else if (index == 13) {
