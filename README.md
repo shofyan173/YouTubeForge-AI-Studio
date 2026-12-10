@@ -4,7 +4,7 @@ Cross-platform, offline-first workspace for producing YouTube content on Android
 
 ## Project status
 
-**Foundation stage — not production-ready yet.** The current app is an initial responsive shell with 14 module entry points. Production workflows, persistence, AI integrations, the media pipeline, and export engine are not implemented yet.
+**Early implementation stage — not production-ready.** AI script generation (OpenAI/Gemini), local project storage, media import, basic storyboard editing, and portable project-package import/export are implemented in initial form. The remaining production modules and media engines are still under development.
 
 ## Target platforms
 
@@ -39,6 +39,17 @@ Cross-platform, offline-first workspace for producing YouTube content on Android
 - Project packages must support transfer between Android and Windows.
 - Respect licensing for images, music, fonts, voices, and generated assets.
 - Do not fabricate factual claims in documentary, educational, news, or product advertising scripts.
+
+## Implemented foundation (initial)
+
+- OpenAI and Gemini text generation with user-supplied API keys.
+- Local provider configuration storage through secure storage.
+- Local project creation, listing, saving, and deletion.
+- Import photos, videos, and audio into project-owned storage without modifying originals.
+- Basic storyboard scene creation and editing.
+- `.aycs` ZIP project packages with project metadata and imported media for transfer between devices.
+
+These are early implementations and still require CI, device, desktop, and recovery testing. The other module pages are currently workspaces/brief forms, not finished media engines.
 
 ## Planned technical direction
 
