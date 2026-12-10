@@ -211,11 +211,6 @@ class StudioHomePage extends StatelessWidget {
     );
   }
 
-  void _showModuleStatus(BuildContext context, String moduleName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$moduleName: modul belum diimplementasikan.')),
-    );
-  }
 }
 
 class StudioModule {
