@@ -8,6 +8,7 @@ import 'features/subtitle_studio_page.dart';
 import 'features/audio_studio_page.dart';
 import 'features/character_studio_page.dart';
 import 'features/product_advertisement_page.dart';
+import 'features/image_studio_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -159,7 +160,9 @@ class StudioHomePage extends StatelessWidget {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(18),
                         onTap: () {
-                          if (index == 1) {
+                          if (index == 2) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ImageStudioPage()));
+                          } else if (index == 1) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StoryboardStudioPage()));
                           } else if (index == 0) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiScriptStudioPage()));
