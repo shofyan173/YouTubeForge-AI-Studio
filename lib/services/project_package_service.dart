@@ -57,40 +57,83 @@ class ProjectPackageService {
     final bytes = picked.files.single.bytes;
     if (bytes == null) throw const FormatException('Isi paket tidak dapat dibaca.');
     final archive = ZipDecoder().decodeBytes(bytes, verify: true);
-    final entries = <String, ArchiveFile>{
-      for (final file in archive.files)
-        if (file.isFile && !_unsafePath(file.name)) file.name: file,
-    };
+    if (archive.files.length > 20000) {
+      throw const FormatException('Paket berisi terlalu banyak file.');
+    }
+    var uncompressedBytes = 0;
+    final entries = <String, ArchiveFile>{};
+    for (final file in archive.files) {
+      if (_unsafePath(file.name)) {
+        throw FormatException('Lokasi file tidak aman di dalam paket: ${file.name}');
+      }
+      if (file.isFile) {
+        uncompressedBytes += file.size;
+        if (uncompressedBytes > 4 * 1024 * 1024 * 1024) {
+          throw const FormatException('Ukuran hasil ekstrak paket melebihi batas 4 GB.');
+        }
+        if (entries.containsKey(file.name)) {
+          throw FormatException('Nama file duplikat di dalam paket: ${file.name}');
+        }
+        entries[file.name] = file;
+      }
+    }
     final manifestFile = entries['project.json'];
     if (manifestFile == null) throw const FormatException('project.json tidak ditemukan.');
+    if (manifestFile.size > 16 * 1024 * 1024) {
+      throw const FormatException('Manifest proyek terlalu besar.');
+    }
     final manifest = jsonDecode(utf8.decode(_content(manifestFile))) as Map<String, dynamic>;
     if (manifest['format'] != 'YouTubeForgeProject' || manifest['formatVersion'] != 1) {
       throw const FormatException('Format paket proyek tidak didukung.');
     }
     final project = StudioProject.fromJson(Map<String, dynamic>.from(manifest['project'] as Map));
+    final records = (manifest['assets'] as List? ?? const [])
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
+    final assetIds = project.assets.map((asset) => asset.id).toSet();
+    if (assetIds.length != project.assets.length || records.length != project.assets.length) {
+      throw const FormatException('Daftar aset paket tidak cocok dengan data proyek.');
+    }
+    final validatedRecords = <({String id, String archivePath, ArchiveFile entry})>[];
+    final seenIds = <String>{};
+    final seenPaths = <String>{};
+    for (final record in records) {
+      final id = record['id'] as String;
+      final archivePath = record['archivePath'] as String;
+      if (!assetIds.contains(id) || !seenIds.add(id)) {
+        throw FormatException('ID aset duplikat atau tidak dikenal: $id');
+      }
+      if (!archivePath.startsWith('media/') ||
+          archivePath.substring('media/'.length).isEmpty ||
+          archivePath.substring('media/'.length).contains('/')) {
+        throw FormatException('Lokasi media tidak valid: $archivePath');
+      }
+      if (!seenPaths.add(archivePath)) {
+        throw FormatException('Lokasi media duplikat: $archivePath');
+      }
+      final entry = entries[archivePath];
+      if (entry == null) {
+        throw FormatException('File media paket tidak lengkap: $archivePath');
+      }
+      validatedRecords.add((id: id, archivePath: archivePath, entry: entry));
+    }
     final root = await getApplicationSupportDirectory();
     final safeId = '${_safeFileName(project.id)}_${DateTime.now().microsecondsSinceEpoch}';
     final mediaDir = Directory('${root.path}${Platform.pathSeparator}YouTubeForge${Platform.pathSeparator}Projects${Platform.pathSeparator}$safeId${Platform.pathSeparator}media');
     await mediaDir.create(recursive: true);
-    final assetMap = <String, String>{};
-    final records = (manifest['assets'] as List? ?? const []).cast<Map>();
-    for (final record in records) {
-      final id = record['id'] as String;
-      final archivePath = record['archivePath'] as String;
-      final entry = entries[archivePath];
-      if (entry == null || !archivePath.startsWith('media/')) {
-        throw FormatException('File media paket tidak lengkap: $archivePath');
+    try {
+      final assetMap = <String, String>{};
+      for (final record in validatedRecords) {
+        final fileName = record.archivePath.split('/').last.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+        final target = File('${mediaDir.path}${Platform.pathSeparator}$fileName');
+        await target.writeAsBytes(_content(record.entry), flush: true);
+        assetMap[record.id] = target.path;
       }
-      final fileName = archivePath.split('/').last.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
-      final target = File('${mediaDir.path}${Platform.pathSeparator}$fileName');
-      await target.writeAsBytes(_content(entry), flush: true);
-      assetMap[id] = target.path;
-    }
-    final restoredAssets = project.assets.map((asset) {
-      final path = assetMap[asset.id];
-      if (path == null) throw FormatException('Referensi aset hilang: ${asset.name}');
-      return MediaAsset(id: asset.id, name: asset.name, path: path, kind: asset.kind, durationMs: asset.durationMs, note: asset.note);
-    }).toList();
+      final restoredAssets = project.assets.map((asset) {
+        final path = assetMap[asset.id];
+        if (path == null) throw FormatException('Referensi aset hilang: ${asset.name}');
+        return MediaAsset(id: asset.id, name: asset.name, path: path, kind: asset.kind, durationMs: asset.durationMs, note: asset.note);
+      }).toList();
     final restored = StudioProject(
       id: safeId,
       title: project.title,
@@ -110,8 +153,12 @@ class ProjectPackageService {
       thumbnail: project.thumbnail,
       exportSettings: project.exportSettings,
     );
-    await _store.save(restored);
-    return restored;
+      await _store.save(restored);
+      return restored;
+    } catch (_) {
+      if (await mediaDir.exists()) await mediaDir.delete(recursive: true);
+      rethrow;
+    }
   }
 
   List<int> _content(ArchiveFile file) {
