@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'features/ai_studio_pages.dart';
 import 'features/studio_module_page.dart';
+import 'features/project_manager_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
