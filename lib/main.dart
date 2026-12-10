@@ -6,6 +6,7 @@ import 'features/storyboard_studio_page.dart';
 import 'features/video_timeline_page.dart';
 import 'features/subtitle_studio_page.dart';
 import 'features/audio_studio_page.dart';
+import 'features/character_studio_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -169,6 +170,8 @@ class StudioHomePage extends StatelessWidget {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AudioStudioPage()));
                           } else if (index == 10) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProjectManagerPage()));
+                          } else if (index == 12) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CharacterStudioPage()));
                           } else if (index == 11) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiProviderSettingsPage()));
                           } else {
