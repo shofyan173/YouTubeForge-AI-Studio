@@ -3,7 +3,7 @@ import 'features/ai_studio_pages.dart';
 import 'features/studio_module_page.dart';
 import 'features/project_manager_page.dart';
 import 'features/storyboard_studio_page.dart';
-import 'features/video_timeline_page.dart';
+import 'features/video_timeline_page.dart';\nimport 'features/subtitle_studio_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -161,7 +161,7 @@ class StudioHomePage extends StatelessWidget {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiScriptStudioPage()));
                           } else if (index == 5) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VideoTimelinePage()));
-                          } else if (index == 10) {
+                          } else if (index == 6) {\n                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SubtitleStudioPage()));\n                          } else if (index == 10) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProjectManagerPage()));
                           } else if (index == 11) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiProviderSettingsPage()));
