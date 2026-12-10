@@ -51,9 +51,13 @@ class ProjectStore {
   }
 
   Future<void> delete(String id) async {
+    final safeId = _safeId(id);
     final dir = await _directory();
-    final file = File('${dir.path}${Platform.pathSeparator}${_safeId(id)}.yfp');
+    final file = File('${dir.path}${Platform.pathSeparator}$safeId.yfp');
     if (await file.exists()) await file.delete();
+    final support = await getApplicationSupportDirectory();
+    final media = Directory('${support.path}${Platform.pathSeparator}YouTubeForge${Platform.pathSeparator}Projects${Platform.pathSeparator}$safeId');
+    if (await media.exists()) await media.delete(recursive: true);
   }
 
   String _safeId(String id) {
