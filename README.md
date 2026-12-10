@@ -48,6 +48,7 @@ Cross-platform, offline-first workspace for producing YouTube content on Android
 - Import photos, videos, and audio into project-owned storage without modifying originals.
 - Basic storyboard scene creation and editing.
 - Multi-track video timeline workspace: add imported media as clips, assign tracks, adjust start position, source trim, duration, and clip volume; edits are saved into the project.
+- Subtitle Studio: create and remove timed subtitle cues, import/export SubRip (.srt), and save subtitle data inside each project. SRT parsing/serialization has unit tests; subtitle burn-in/rendering and speech transcription are not implemented yet.
 - `.aycs` ZIP project packages with project metadata and imported media for transfer between devices.
 
 These are early implementations and still require CI, device, desktop, and recovery testing. The other module pages are currently workspaces/brief forms, not finished media engines.
