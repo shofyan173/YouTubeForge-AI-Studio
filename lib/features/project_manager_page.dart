@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/project_store.dart';
 import '../domain/studio_project.dart';
 import '../services/media_import_service.dart';
+import '../services/project_package_service.dart';
 
 class ProjectManagerPage extends StatefulWidget {
   const ProjectManagerPage({super.key});
@@ -12,6 +13,7 @@ class ProjectManagerPage extends StatefulWidget {
 class _ProjectManagerPageState extends State<ProjectManagerPage> {
   final _store = ProjectStore();
   final _mediaImport = MediaImportService();
+  final _packages = ProjectPackageService();
   String? _selectedProjectId;
   final _title = TextEditingController();
   List<StudioProject> _projects = [];
@@ -79,6 +81,27 @@ class _ProjectManagerPageState extends State<ProjectManagerPage> {
     }
   }
 
+  Future<void> _export(StudioProject project) async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final path = await _packages.exportProject(project);
+      if (mounted) setState(() => _error = path == null ? 'Ekspor dibatalkan.' : 'Paket proyek berhasil disimpan: $path');
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Gagal mengekspor proyek: $e');
+    } finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _importPackage() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final project = await _packages.importProject();
+      await _refresh();
+      if (mounted && project != null) setState(() { _selectedProjectId = project.id; _error = 'Proyek "${project.title}" berhasil diimpor.'; });
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Gagal mengimpor paket proyek: $e');
+    } finally { if (mounted) setState(() => _busy = false); }
+  }
+
   Future<void> _delete(StudioProject project) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -107,6 +130,8 @@ class _ProjectManagerPageState extends State<ProjectManagerPage> {
       TextField(controller: _title, decoration: const InputDecoration(labelText: 'Nama proyek baru', border: OutlineInputBorder())),
       const SizedBox(height: 10),
       FilledButton.icon(onPressed: _busy ? null : _create, icon: const Icon(Icons.add), label: const Text('Buat proyek')),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(onPressed: _busy ? null : _importPackage, icon: const Icon(Icons.archive_outlined), label: const Text('Impor paket proyek (.aycs)')),
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       const SizedBox(height: 22),
       Text('Proyek tersimpan (${_projects.length})', style: Theme.of(context).textTheme.titleMedium),
@@ -127,6 +152,8 @@ class _ProjectManagerPageState extends State<ProjectManagerPage> {
             const Divider(height: 1),
             Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _busy ? null : () => _importMedia(p), icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text('Impor foto, video, atau audio'))),
+              const SizedBox(height: 8),
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _busy ? null : () => _export(p), icon: const Icon(Icons.file_upload_outlined), label: const Text('Ekspor proyek + semua media (.aycs)'))),
               ...p.assets.map((a) => ListTile(dense: true, leading: Icon(a.kind == MediaKind.video ? Icons.movie_outlined : a.kind == MediaKind.audio ? Icons.audiotrack : Icons.image_outlined), title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(a.kind.name))),
             ])),
           ],
