@@ -14,12 +14,12 @@ class MediaAsset {
 }
 
 class TimelineClip {
-  const TimelineClip({required this.id, required this.assetId, required this.track, required this.startMs, required this.durationMs, this.trimStartMs = 0, this.volume = 1});
+  const TimelineClip({required this.id, required this.assetId, required this.track, required this.startMs, required this.durationMs, this.trimStartMs = 0, this.volume = 1, this.fadeInMs = 0, this.fadeOutMs = 0});
   final String id, assetId;
-  final int track, startMs, durationMs, trimStartMs;
+  final int track, startMs, durationMs, trimStartMs, fadeInMs, fadeOutMs;
   final double volume;
-  Map<String, Object?> toJson() => {'id': id, 'assetId': assetId, 'track': track, 'startMs': startMs, 'durationMs': durationMs, 'trimStartMs': trimStartMs, 'volume': volume};
-  factory TimelineClip.fromJson(Map<String, dynamic> j) => TimelineClip(id: j['id'] as String, assetId: j['assetId'] as String, track: (j['track'] as num).toInt(), startMs: (j['startMs'] as num).toInt(), durationMs: (j['durationMs'] as num).toInt(), trimStartMs: (j['trimStartMs'] as num?)?.toInt() ?? 0, volume: (j['volume'] as num?)?.toDouble() ?? 1);
+  Map<String, Object?> toJson() => {'id': id, 'assetId': assetId, 'track': track, 'startMs': startMs, 'durationMs': durationMs, 'trimStartMs': trimStartMs, 'volume': volume, 'fadeInMs': fadeInMs, 'fadeOutMs': fadeOutMs};
+  factory TimelineClip.fromJson(Map<String, dynamic> j) => TimelineClip(id: j['id'] as String, assetId: j['assetId'] as String, track: (j['track'] as num).toInt(), startMs: (j['startMs'] as num).toInt(), durationMs: (j['durationMs'] as num).toInt(), trimStartMs: (j['trimStartMs'] as num?)?.toInt() ?? 0, volume: (j['volume'] as num?)?.toDouble() ?? 1, fadeInMs: (j['fadeInMs'] as num?)?.toInt() ?? 0, fadeOutMs: (j['fadeOutMs'] as num?)?.toInt() ?? 0);
 }
 
 class StoryScene {
@@ -52,7 +52,8 @@ class StudioProject {
   final StudioResolution resolution;
   final List<MediaAsset> assets;
   final List<StoryScene> scenes;
-  final List<TimelineClip> timeline;\n  final List<SubtitleCue> subtitles;
+  final List<TimelineClip> timeline;
+  final List<SubtitleCue> subtitles;
   StudioProject copyWith({String? title, String? topic, String? script, String? language, StudioAspectRatio? aspectRatio, StudioResolution? resolution, List<MediaAsset>? assets, List<StoryScene>? scenes, List<TimelineClip>? timeline, List<SubtitleCue>? subtitles, DateTime? updatedAt}) => StudioProject(id: id, title: title ?? this.title, createdAt: createdAt, updatedAt: updatedAt ?? DateTime.now(), topic: topic ?? this.topic, script: script ?? this.script, language: language ?? this.language, aspectRatio: aspectRatio ?? this.aspectRatio, resolution: resolution ?? this.resolution, assets: assets ?? this.assets, scenes: scenes ?? this.scenes, timeline: timeline ?? this.timeline, subtitles: subtitles ?? this.subtitles);
   Map<String, Object?> toJson() => {'schemaVersion': 1, 'id': id, 'title': title, 'createdAt': createdAt.toIso8601String(), 'updatedAt': updatedAt.toIso8601String(), 'topic': topic, 'script': script, 'language': language, 'aspectRatio': aspectRatio.name, 'resolution': resolution.name, 'assets': assets.map((e) => e.toJson()).toList(), 'scenes': scenes.map((e) => e.toJson()).toList(), 'timeline': timeline.map((e) => e.toJson()).toList(), 'subtitles': subtitles.map((e) => e.toJson()).toList()};
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
