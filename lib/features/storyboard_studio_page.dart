@@ -35,7 +35,8 @@ class _StoryboardStudioPageState extends State<StoryboardStudioPage> {
       setState(() {
         _projects = items;
         if (_selected != null) {
-          _selected = items.where((p) => p.id == _selected!.id).firstOrNull;
+          final matches = items.where((p) => p.id == _selected!.id);
+          _selected = matches.isEmpty ? null : matches.first;
         }
         _selected ??= items.isEmpty ? null : items.first;
       });
@@ -82,7 +83,10 @@ class _StoryboardStudioPageState extends State<StoryboardStudioPage> {
         value: _selected?.id,
         decoration: const InputDecoration(labelText: 'Proyek', border: OutlineInputBorder()),
         items: _projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.title))).toList(),
-        onChanged: (id) => setState(() => _selected = _projects.where((p) => p.id == id).firstOrNull),
+        onChanged: (id) {
+          final matches = _projects.where((p) => p.id == id);
+          setState(() => _selected = matches.isEmpty ? null : matches.first);
+        },
       ),
       const SizedBox(height: 16),
       TextField(controller: _title, decoration: const InputDecoration(labelText: 'Judul adegan', border: OutlineInputBorder())),
