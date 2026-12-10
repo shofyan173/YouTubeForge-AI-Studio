@@ -221,6 +221,7 @@ class _ClipEditor extends StatelessWidget {
     id: clip.id, assetId: clip.assetId, track: track ?? clip.track,
     startMs: startMs ?? clip.startMs, trimStartMs: trimStartMs ?? clip.trimStartMs,
     durationMs: durationMs ?? clip.durationMs, volume: volume ?? clip.volume,
+    fadeInMs: clip.fadeInMs, fadeOutMs: clip.fadeOutMs,
   );
 
   Widget _slider(String label, int value, int min, int max, ValueChanged<int> onChanged) => Column(
