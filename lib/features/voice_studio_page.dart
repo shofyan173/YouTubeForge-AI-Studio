@@ -182,9 +182,10 @@ class _VoiceStudioPageState extends State<VoiceStudioPage> {
           (voice) => _voice == 'Netral' || voice['gender']?.toString().toLowerCase() == _voice.toLowerCase(),
           orElse: () => matching.first,
         );
-        await _tts.setVoice(Map<String, String>.from(
-          preferred.map((key, value) => MapEntry(key.toString(), value.toString())),
-        ));
+        await _tts.setVoice({
+          'name': preferred['name'].toString(),
+          'locale': preferred['locale'].toString(),
+        });
       } else {
         await _tts.setLanguage(locale);
       }
@@ -245,7 +246,7 @@ class _VoiceStudioPageState extends State<VoiceStudioPage> {
             onChanged: _busy || project == null ? null : _selectScene,
           ),
           const SizedBox(height: 12),
-          TextField(controller: _narration, minLines: 6, maxLines: 14, decoration: const InputDecoration(labelText: 'Teks narasi / voice-over', alignLabelWithHint: true, border: OutlineInputBorder())),
+          TextField(controller: _narration, minLines: 6, maxLines: 14, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Teks narasi / voice-over', alignLabelWithHint: true, border: OutlineInputBorder())),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _language,
