@@ -39,7 +39,7 @@ class _ProductAdvertisementPageState extends State<ProductAdvertisementPage> {
   Future<void> _generate() async {
     if (_name.text.trim().isEmpty || _facts.text.trim().isEmpty) { setState(() => _status = 'Isi nama dan fakta produk sebelum membuat naskah.'); return; }
     setState(() { _busy = true; _status = null; });
-    try { final result = await _ai.generate(ScriptRequest(topic: 'Buat naskah iklan untuk produk ' + _name.text.trim() + '. Gunakan hanya fakta berikut dan jangan menambahkan klaim baru: ' + _facts.text.trim() + '. CTA: ' + _cta.text.trim(), language: _language, durationMinutes: (_duration / 60).ceil().clamp(1, 10), audience: _audience.text.trim(), style: _tone), _provider); if (!mounted) return; setState(() { _script = result; _status = 'Naskah dibuat. Periksa kembali seluruh klaim sebelum publikasi.'; }); await _save(generated: result); }
+    try { final result = await _ai.generate(ScriptRequest(topic: 'Buat naskah iklan untuk produk ' + _name.text.trim() + '. Gunakan hanya fakta berikut dan jangan menambahkan klaim baru: ' + _facts.text.trim() + '. CTA: ' + _cta.text.trim(), language: _language, durationMinutes: (_duration / 60).ceil().clamp(1, 10).toInt(), audience: _audience.text.trim(), style: _tone), _provider); if (!mounted) return; setState(() { _script = result; _status = 'Naskah dibuat. Periksa kembali seluruh klaim sebelum publikasi.'; }); await _save(generated: result); }
     catch (e) { if (mounted) setState(() => _status = 'Gagal membuat naskah: ' + e.toString()); }
     finally { if (mounted) setState(() => _busy = false); }
   }
