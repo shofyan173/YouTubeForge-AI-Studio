@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/project_store.dart';
 import '../domain/studio_project.dart';
+import '../domain/ai_provider.dart';
+import '../services/ai_provider_service.dart';
+import '../services/voice_generation_service.dart';
 
 /// Stores narration text and voice direction. Audio synthesis is not claimed.
 class VoiceStudioPage extends StatefulWidget {
@@ -12,6 +15,7 @@ class VoiceStudioPage extends StatefulWidget {
 
 class _VoiceStudioPageState extends State<VoiceStudioPage> {
   final _store = ProjectStore();
+  final _voiceService = VoiceGenerationService(providers: AiProviderService());
   final _narration = TextEditingController();
   final _voiceDirection = TextEditingController();
   List<StudioProject> _projects = [];
@@ -34,6 +38,7 @@ class _VoiceStudioPageState extends State<VoiceStudioPage> {
   void dispose() {
     _narration.dispose();
     _voiceDirection.dispose();
+    _voiceService.close();
     super.dispose();
   }
 
@@ -129,7 +134,63 @@ class _VoiceStudioPageState extends State<VoiceStudioPage> {
   }
 
   String get _direction =>
-      'Bahasa: $_language. Suara: $_voice. Gaya: $_style. ' + _voiceDirection.text.trim();
+      'Bahasa: $_language. Karakter: $_voice. Gaya: $_style. ' + _voiceDirection.text.trim();
+
+  String get _providerVoice => switch (_voice) {
+    'Perempuan' => 'nova',
+    'Laki-laki' => 'onyx',
+    _ => 'alloy',
+  };
+
+  Future<void> _generateAudio() async {
+    final project = _project;
+    if (project == null) {
+      setState(() => _message = 'Pilih proyek terlebih dahulu.');
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Konfirmasi biaya API'),
+        content: const Text(
+          'Pembuatan audio mengirim teks narasi ke OpenAI dan dapat dikenakan biaya sesuai tarif serta kuota akun API Anda. Fitur ini tidak gratis dan tidak ada fallback berbayar otomatis. Lanjutkan?',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Lanjutkan')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() { _busy = true; _message = null; });
+    try {
+      final result = await _voiceService.generate(
+        projectId: project.id,
+        text: _narration.text,
+        voice: _providerVoice,
+        instructions: _direction,
+      );
+      final asset = MediaAsset(
+        id: 'voice_${DateTime.now().microsecondsSinceEpoch}',
+        name: result.fileName,
+        path: result.path,
+        kind: MediaKind.voiceover,
+        note: 'Dibuat dengan OpenAI TTS; penggunaan API dapat dikenakan biaya.',
+      );
+      final updated = project.copyWith(assets: [...project.assets, asset]);
+      await _store.save(updated);
+      if (!mounted) return;
+      setState(() {
+        _project = updated;
+        _projects = _projects.map((item) => item.id == updated.id ? updated : item).toList();
+        _message = 'Audio MP3 berhasil dibuat dan ditambahkan ke aset proyek.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = 'Gagal membuat audio: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -198,8 +259,14 @@ class _VoiceStudioPageState extends State<VoiceStudioPage> {
           const SizedBox(height: 12),
           const Card(child: Padding(
             padding: EdgeInsets.all(14),
-            child: Text('Status mesin suara: belum terpasang. Belum ada MP3/WAV yang dibuat. Integrasi TTS akan ditambahkan setelah adapter Android dan Windows serta aturan biaya provider diuji.'),
+            child: Text('TTS aktif melalui OpenAI gpt-4o-mini-tts. Memerlukan API key OpenAI milik Anda, koneksi internet, dan dapat dikenakan biaya API. Audio MP3 disimpan lokal sebagai aset proyek.'),
           )),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: _busy || project == null ? null : _generateAudio,
+            icon: const Icon(Icons.graphic_eq),
+            label: const Text('Buat audio MP3 (OpenAI TTS)'),
+          ),
         ],
       ),
     );
