@@ -23,12 +23,14 @@ class TimelineClip {
 }
 
 class StoryScene {
-  const StoryScene({required this.id, required this.title, this.description = '', this.narration = '', this.durationSeconds = 5, this.imageAssetId});
+  const StoryScene({required this.id, required this.title, this.description = '', this.narration = '', this.durationSeconds = 5, this.imageAssetId, this.cameraMotion = 'Diam', this.motionIntensity = 0.5, this.transition = 'Cut'});
   final String id, title, description, narration;
   final int durationSeconds;
   final String? imageAssetId;
-  Map<String, Object?> toJson() => {'id': id, 'title': title, 'description': description, 'narration': narration, 'durationSeconds': durationSeconds, 'imageAssetId': imageAssetId};
-  factory StoryScene.fromJson(Map<String, dynamic> j) => StoryScene(id: j['id'] as String, title: j['title'] as String, description: j['description'] as String? ?? '', narration: j['narration'] as String? ?? '', durationSeconds: (j['durationSeconds'] as num?)?.toInt() ?? 5, imageAssetId: j['imageAssetId'] as String?);
+  final String cameraMotion, transition;
+  final double motionIntensity;
+  Map<String, Object?> toJson() => {'id': id, 'title': title, 'description': description, 'narration': narration, 'durationSeconds': durationSeconds, 'imageAssetId': imageAssetId, 'cameraMotion': cameraMotion, 'motionIntensity': motionIntensity, 'transition': transition};
+  factory StoryScene.fromJson(Map<String, dynamic> j) => StoryScene(id: j['id'] as String, title: j['title'] as String, description: j['description'] as String? ?? '', narration: j['narration'] as String? ?? '', durationSeconds: (j['durationSeconds'] as num?)?.toInt() ?? 5, imageAssetId: j['imageAssetId'] as String?, cameraMotion: j['cameraMotion'] as String? ?? 'Diam', motionIntensity: (j['motionIntensity'] as num?)?.toDouble() ?? 0.5, transition: j['transition'] as String? ?? 'Cut');
 }
 
 class SubtitleCue {
