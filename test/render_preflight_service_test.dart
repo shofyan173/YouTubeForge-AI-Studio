@@ -1,0 +1,56 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:youtube_forge_ai_studio/domain/studio_project.dart';
+import 'package:youtube_forge_ai_studio/services/render_preflight_service.dart';
+
+void main() {
+  final service = RenderPreflightService();
+  final now = DateTime.utc(2026, 1, 1);
+
+  StudioProject project({
+    List<MediaAsset> assets = const [],
+    List<TimelineClip> clips = const [],
+    ExportSettings settings = const ExportSettings(),
+  }) => StudioProject(
+    id: 'p1', title: 'Test', createdAt: now, updatedAt: now,
+    assets: assets, timeline: clips, exportSettings: settings,
+  );
+
+  test('builds landscape render dimensions and accepts valid video clip', () {
+    final result = service.inspect(project(
+      assets: const [MediaAsset(id: 'v1', name: 'video.mp4', path: '/video.mp4', kind: MediaKind.video, durationMs: 10000)],
+      clips: const [TimelineClip(id: 'c1', assetId: 'v1', track: 0, startMs: 0, durationMs: 5000)],
+    ));
+    expect(result.canRender, isTrue);
+    expect(result.width, 1920);
+    expect(result.height, 1080);
+    expect(result.durationMs, 5000);
+    expect(result.videoClipCount, 1);
+  });
+
+  test('uses portrait and square dimensions', () {
+    final portrait = service.inspect(project(settings: const ExportSettings(aspectRatio: StudioAspectRatio.portrait9x16)));
+    final square = service.inspect(project(settings: const ExportSettings(aspectRatio: StudioAspectRatio.square1x1)));
+    expect((portrait.width, portrait.height), (607, 1080));
+    expect((square.width, square.height), (1080, 1080));
+  });
+
+  test('reports empty timeline and missing asset references', () {
+    final empty = service.inspect(project());
+    expect(empty.canRender, isFalse);
+    expect(empty.errors, contains('Timeline masih kosong.'));
+    final missing = service.inspect(project(
+      clips: const [TimelineClip(id: 'c1', assetId: 'gone', track: 0, startMs: 0, durationMs: 1000)],
+    ));
+    expect(missing.errors.any((e) => e.contains('aset yang tidak ditemukan')), isTrue);
+  });
+
+  test('reports invalid clip settings and warns for long duration', () {
+    final result = service.inspect(project(
+      assets: const [MediaAsset(id: 'i1', name: 'still.png', path: '/still.png', kind: MediaKind.image)],
+      clips: const [TimelineClip(id: 'c1', assetId: 'i1', track: 0, startMs: 0, durationMs: 3700000, volume: 2)],
+    ));
+    expect(result.canRender, isFalse);
+    expect(result.errors.any((e) => e.contains('Volume')), isTrue);
+    expect(result.warnings.any((e) => e.contains('60 menit')), isTrue);
+  });
+}
