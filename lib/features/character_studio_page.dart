@@ -20,6 +20,7 @@ class _CharacterStudioPageState extends State<CharacterStudioPage> {
   String _style = 'Realistis';
   bool _busy = false;
   String? _message;
+  CharacterProfile? _editing;
   @override void initState() { super.initState(); _load(); }
   @override void dispose() { _name.dispose(); _description.dispose(); _voice.dispose(); _outfit.dispose(); super.dispose(); }
   Future<void> _load() async {
@@ -37,6 +38,7 @@ class _CharacterStudioPageState extends State<CharacterStudioPage> {
     final profile = CharacterProfile(id: existing?.id ?? 'character_' + DateTime.now().microsecondsSinceEpoch.toString(), name: name, description: _description.text.trim(), genderPresentation: _gender, visualStyle: _style, voiceDescription: _voice.text.trim(), outfit: _outfit.text.trim(), referenceAssetIds: _references.toList());
     final list = [...p.characters.where((x) => x.id != profile.id), profile];
     await _saveProject(p.copyWith(characters: list));
+    _editing = null;
   }
   Future<void> _saveProject(StudioProject p) async {
     setState(() { _busy = true; _message = null; });
@@ -44,7 +46,7 @@ class _CharacterStudioPageState extends State<CharacterStudioPage> {
     catch (e) { if (mounted) setState(() => _message = 'Gagal menyimpan: ' + e.toString()); }
     finally { if (mounted) setState(() => _busy = false); }
   }
-  void _edit(CharacterProfile c) { setState(() { _name.text = c.name; _description.text = c.description; _voice.text = c.voiceDescription; _outfit.text = c.outfit; _gender = c.genderPresentation; _style = c.visualStyle; _references..clear()..addAll(c.referenceAssetIds); }); }
+  void _edit(CharacterProfile c) { setState(() { _editing = c; _name.text = c.name; _description.text = c.description; _voice.text = c.voiceDescription; _outfit.text = c.outfit; _gender = c.genderPresentation; _style = c.visualStyle; _references..clear()..addAll(c.referenceAssetIds); }); }
   Future<void> _approve(CharacterProfile c, bool value) async { final p = _project; if (p == null) return; await _saveProject(p.copyWith(characters: p.characters.map((x) => x.id == c.id ? x.copyWith(approved: value) : x).toList())); }
   Future<void> _delete(CharacterProfile c) async { final p = _project; if (p == null) return; await _saveProject(p.copyWith(characters: p.characters.where((x) => x.id != c.id).toList())); }
   @override Widget build(BuildContext context) {
@@ -69,7 +71,7 @@ class _CharacterStudioPageState extends State<CharacterStudioPage> {
       const SizedBox(height: 12),
       Text('Foto referensi dipilih: ' + _references.length.toString()),
       if (images.isEmpty) const Text('Belum ada foto referensi. Impor melalui Project Manager.') else ...images.map((a) => CheckboxListTile(contentPadding: EdgeInsets.zero, value: _references.contains(a.id), title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis), onChanged: (v) => setState(() { if (v == true) { _references.add(a.id); } else { _references.remove(a.id); } }))),
-      FilledButton.icon(onPressed: _busy ? null : () => _save(), icon: const Icon(Icons.person_add_alt_1), label: const Text('Simpan karakter')),
+      FilledButton.icon(onPressed: _busy ? null : () => _save(existing: _editing), icon: const Icon(Icons.person_add_alt_1), label: const Text('Simpan karakter')),
       if (_message != null) Padding(padding: const EdgeInsets.all(8), child: Text(_message!)),
       const Divider(height: 28),
       Text('Character Library (' + (p?.characters.length ?? 0).toString() + ')', style: Theme.of(context).textTheme.titleLarge),
