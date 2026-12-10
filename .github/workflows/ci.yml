@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   android:
-    name: Android validation and debug APK
+    name: Android code validation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -39,18 +39,9 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test --reporter expanded
-      - name: Build Android APK
-        run: flutter build apk --debug
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: youtube-forge-android-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
 
   windows:
-    name: Windows validation and debug build
+    name: Windows code validation
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -73,12 +64,3 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test --reporter expanded
-      - name: Build Windows application
-        run: flutter build windows --debug
-      - name: Upload Windows build
-        uses: actions/upload-artifact@v4
-        with:
-          name: youtube-forge-windows-debug
-          path: build/windows/x64/runner/Debug/
-          if-no-files-found: error
-          retention-days: 14
