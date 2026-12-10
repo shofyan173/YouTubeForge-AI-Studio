@@ -49,6 +49,8 @@ Cross-platform, offline-first workspace for producing YouTube content on Android
 - Basic storyboard scene creation and editing.
 - Multi-track video timeline workspace: add imported media as clips, assign tracks, adjust start position, source trim, duration, and clip volume; edits are saved into the project.
 - Subtitle Studio: create and remove timed subtitle cues, import/export SubRip (.srt), and save subtitle data inside each project. SRT parsing/serialization has unit tests; subtitle burn-in/rendering and speech transcription are not implemented yet.
+- Voice Studio: edit and save narration to projects/scenes, then preview it with installed operating-system voices. Android preview filters out voices marked as network-required; users may need to install offline voice data themselves. This preview does not export audio files yet.
+- Motion Studio: save camera movement, intensity, and transition instructions per storyboard scene. Actual animation/rendering is not implemented yet.
 - Audio Studio: add imported music/voice-over assets to audio tracks, set timeline position, duration, gain, fade-in, and fade-out, and persist settings in the project. These are timeline settings only; audio mixing/rendering is not implemented yet.
 - `.aycs` ZIP project packages with project metadata and imported media for transfer between devices.
 
