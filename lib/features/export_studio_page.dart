@@ -49,7 +49,7 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
       ...result.warnings.map((w) => 'PERINGATAN: $w'),
       'Catatan: ini pemeriksaan kesiapan data, belum membuat video. Mesin render belum terpasang.',
     ];
-    setState(() => _message = lines.join('\\n'));
+    setState(() => _message = lines.join('\n'));
   }
 
   Future<void> _save() async {
