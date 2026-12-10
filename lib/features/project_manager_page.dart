@@ -64,7 +64,22 @@ class _ProjectManagerPageState extends State<ProjectManagerPage> {
     }
   }
 
-  Future<void> _importMedia(StudioProject project) async {\n    setState(() { _busy = true; _error = null; });\n    try {\n      final assets = await _mediaImport.pickAndImport(project.id);\n      if (assets.isNotEmpty) {\n        await _store.save(project.copyWith(assets: [...project.assets, ...assets]));\n      }\n      await _refresh();\n    } catch (e) {\n      if (mounted) setState(() => _error = 'Gagal mengimpor media: $e');\n    } finally {\n      if (mounted) setState(() => _busy = false);\n    }\n  }\n\n  Future<void> _delete(StudioProject project) async {
+  Future<void> _importMedia(StudioProject project) async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final assets = await _mediaImport.pickAndImport(project.id);
+      if (assets.isNotEmpty) {
+        await _store.save(project.copyWith(assets: [...project.assets, ...assets]));
+      }
+      await _refresh();
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Gagal mengimpor media: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _delete(StudioProject project) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -99,12 +114,23 @@ class _ProjectManagerPageState extends State<ProjectManagerPage> {
       if (_busy && _projects.isEmpty) const Center(child: CircularProgressIndicator()),
       if (!_busy && _projects.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('Belum ada proyek. Buat proyek pertama Anda.'))),
       ..._projects.map((p) => Card(
-        child: ListTile(
-          leading: const Icon(Icons.video_file_outlined),
-          title: Text(p.title),
-          subtitle: Text('Diperbarui ${p.updatedAt.toLocal()} • ${p.assets.length} aset • ${p.scenes.length} adegan'),
-          trailing: IconButton(tooltip: 'Hapus proyek lokal', onPressed: () => _delete(p), icon: const Icon(Icons.delete_outline)),
-        ),
+        child: Column(children: [
+          ListTile(
+            selected: _selectedProjectId == p.id,
+            leading: const Icon(Icons.video_file_outlined),
+            title: Text(p.title),
+            subtitle: Text('Diperbarui ${p.updatedAt.toLocal()} • ${p.assets.length} aset • ${p.scenes.length} adegan'),
+            onTap: () => setState(() => _selectedProjectId = p.id),
+            trailing: IconButton(tooltip: 'Hapus proyek lokal', onPressed: _busy ? null : () => _delete(p), icon: const Icon(Icons.delete_outline)),
+          ),
+          if (_selectedProjectId == p.id) ...[
+            const Divider(height: 1),
+            Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _busy ? null : () => _importMedia(p), icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text('Impor foto, video, atau audio'))),
+              ...p.assets.map((a) => ListTile(dense: true, leading: Icon(a.kind == MediaKind.video ? Icons.movie_outlined : a.kind == MediaKind.audio ? Icons.audiotrack : Icons.image_outlined), title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(a.kind.name))),
+            ])),
+          ],
+        ]),
       )),
     ]),
   );
