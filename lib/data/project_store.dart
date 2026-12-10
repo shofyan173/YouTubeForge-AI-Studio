@@ -27,9 +27,20 @@ class ProjectStore {
     final dir = await _directory();
     final target = File('${dir.path}${Platform.pathSeparator}${_safeId(project.id)}.yfp');
     final temp = File('${target.path}.tmp');
+    final backup = File('${target.path}.bak');
     await temp.writeAsString(project.encode(), flush: true);
-    if (await target.exists()) await target.delete();
-    await temp.rename(target.path);
+    if (await backup.exists()) await backup.delete();
+    final hadTarget = await target.exists();
+    if (hadTarget) await target.rename(backup.path);
+    try {
+      await temp.rename(target.path);
+      if (await backup.exists()) await backup.delete();
+    } catch (_) {
+      if (hadTarget && await backup.exists() && !await target.exists()) {
+        await backup.rename(target.path);
+      }
+      rethrow;
+    }
   }
 
   Future<StudioProject?> load(String id) async {
