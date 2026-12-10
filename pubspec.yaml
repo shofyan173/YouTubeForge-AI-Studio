@@ -1,12 +1,13 @@
 name: youtube_forge_ai_studio
 description: Offline-first cross-platform AI video production studio for Android and Windows.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 environment:
   sdk: ">=3.4.0 <4.0.0"
 dependencies:
   flutter:
     sdk: flutter
+  path_provider: ^2.1.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
