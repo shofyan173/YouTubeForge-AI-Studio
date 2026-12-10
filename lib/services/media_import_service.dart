@@ -35,7 +35,7 @@ class MediaImportService {
       final id = 'asset_${DateTime.now().microsecondsSinceEpoch}_${imported.length}';
       final safeName = picked.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
       final target = File(
-        '${destination.path}${Platform.pathSeparator}$id_$safeName',
+        '${destination.path}${Platform.pathSeparator}${id}_$safeName',
       );
       await source.copy(target.path);
       imported.add(MediaAsset(
