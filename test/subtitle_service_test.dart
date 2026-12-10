@@ -3,7 +3,7 @@ import 'package:youtube_forge_ai_studio/domain/studio_project.dart';
 import 'package:youtube_forge_ai_studio/services/subtitle_service.dart';
 
 void main() {
-  const service = SubtitleService();
+  final service = SubtitleService();
 
   test('parses SRT cues into milliseconds', () {
     final cues = service.parseSrt('''1
