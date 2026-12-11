@@ -22,19 +22,23 @@ void main() {
   );
 
   test('creates deterministic plan with sorted video and audio segments', () {
-    final project = sample(clips: const [
-      TimelineClip(id: 'audio-1', assetId: 'music', track: 1, startMs: 500, durationMs: 20000, volume: 0.6, fadeInMs: 1000, fadeOutMs: 2000),
-      TimelineClip(id: 'video-2', assetId: 'video', track: 0, startMs: 10000, durationMs: 5000, trimStartMs: 3000),
-      TimelineClip(id: 'video-1', assetId: 'video', track: 0, startMs: 0, durationMs: 8000),
-    ], subtitles: const [
-      SubtitleCue(id: 'sub-1', startMs: 1000, endMs: 2500, text: 'Halo'),
-    ]);
+    final project = sample(
+      clips: const [
+        TimelineClip(id: 'audio-1', assetId: 'music', track: 1, startMs: 500, durationMs: 20000, volume: 0.6, fadeInMs: 1000, fadeOutMs: 2000),
+        TimelineClip(id: 'video-2', assetId: 'video', track: 0, startMs: 10000, durationMs: 5000, trimStartMs: 3000),
+        TimelineClip(id: 'video-1', assetId: 'video', track: 0, startMs: 0, durationMs: 8000),
+      ],
+      subtitles: const [
+        SubtitleCue(id: 'sub-1', startMs: 1000, endMs: 2500, text: 'Halo'),
+      ],
+    );
 
     final plan = RenderJobPlanService().create(project);
     expect(plan.outputWidth, 1920);
     expect(plan.outputHeight, 1080);
     expect(plan.frameRate, 30);
-    expect(plan.durationMs, 20000);
+    // The audio starts at 500 ms and lasts 20 seconds.
+    expect(plan.durationMs, 20500);
     expect(plan.segments.map((s) => s.clipId), ['video-1', 'video-2', 'audio-1']);
     expect(plan.segments.last.volume, 0.6);
     expect(plan.segments.last.fadeInMs, 1000);
@@ -51,11 +55,15 @@ void main() {
   });
 
   test('refuses assets without a source path', () {
-    final project = sample(clips: const [
-      TimelineClip(id: 'clip', assetId: 'video', track: 0, startMs: 0, durationMs: 1000),
-    ]).copyWith(assets: const [
-      MediaAsset(id: 'video', name: 'missing.mp4', path: ' ', kind: MediaKind.video),
-    ]);
+    final project = sample(
+      clips: const [
+        TimelineClip(id: 'clip', assetId: 'video', track: 0, startMs: 0, durationMs: 1000),
+      ],
+    ).copyWith(
+      assets: const [
+        MediaAsset(id: 'video', name: 'missing.mp4', path: ' ', kind: MediaKind.video),
+      ],
+    );
     expect(
       () => RenderJobPlanService().create(project),
       throwsA(isA<FormatException>()),
