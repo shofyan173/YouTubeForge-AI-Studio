@@ -15,6 +15,7 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
   List<StudioProject> _projects = [];
   StudioProject? _project;
   String? _assetId;
+  String? _sceneId;
   int _track = 0;
   int _startSeconds = 0;
   int _durationSeconds = 5;
@@ -70,6 +71,7 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
       durationMs: _durationSeconds * 1000,
       trimStartMs: _trimSeconds * 1000,
       volume: _volume,
+      sceneId: _sceneId,
     );
     await _save(project.copyWith(timeline: [...project.timeline, clip]));
   }
@@ -134,6 +136,7 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
                   final matches = _projects.where((p) => p.id == id);
                   _project = matches.isEmpty ? null : matches.first;
                   _assetId = _project?.assets.isNotEmpty == true ? _project!.assets.first.id : null;
+                  _sceneId = null;
                 });
               },
             ),
@@ -152,6 +155,13 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
             _numberSlider('Durasi klip', _durationSeconds, 1, 600, (v) => setState(() => _durationSeconds = v), suffix: ' dtk'),
             Text('Volume klip: ${(_volume * 100).round()}%'),
             Slider(value: _volume, min: 0, max: 1, divisions: 20, onChanged: (v) => setState(() => _volume = v)),
+            if (project.scenes.isNotEmpty) DropdownButtonFormField<String?>(
+              initialValue: _sceneId,
+              decoration: const InputDecoration(labelText: 'Hubungkan adegan Motion Studio (opsional)', border: OutlineInputBorder()),
+              items: [const DropdownMenuItem<String?>(value: null, child: Text('Tanpa adegan')), ...project.scenes.map((s) => DropdownMenuItem<String?>(value: s.id, child: Text(s.title, overflow: TextOverflow.ellipsis)))],
+              onChanged: _busy ? null : (v) => setState(() => _sceneId = v),
+            ),
+            const SizedBox(height: 8),
             FilledButton.icon(onPressed: _busy ? null : _addClip, icon: const Icon(Icons.add), label: const Text('Tambahkan ke timeline')),
           ] else if (project != null)
             const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Proyek ini belum memiliki media. Impor media di Project Manager.'))),
@@ -175,7 +185,7 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
                     ]),
                     Text('Track ${clip.track + 1} • Mulai ${(clip.startMs / 1000).toStringAsFixed(1)} dtk • Durasi ${(clip.durationMs / 1000).toStringAsFixed(1)} dtk'),
                     const SizedBox(height: 8),
-                    _ClipEditor(clip: clip, enabled: !_busy, onChanged: (v) => _updateClip(clip, v)),
+                    _ClipEditor(clip: clip, scenes: project?.scenes ?? const [], enabled: !_busy, onChanged: (v) => _updateClip(clip, v)),
                   ]),
                 ),
               );
@@ -195,14 +205,21 @@ class _VideoTimelinePageState extends State<VideoTimelinePage> {
 }
 
 class _ClipEditor extends StatelessWidget {
-  const _ClipEditor({required this.clip, required this.enabled, required this.onChanged});
+  const _ClipEditor({required this.clip, required this.scenes, required this.enabled, required this.onChanged});
   final TimelineClip clip;
+  final List<StoryScene> scenes;
   final bool enabled;
   final ValueChanged<TimelineClip> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Column(children: [
+      if (scenes.isNotEmpty) DropdownButtonFormField<String?>(
+        initialValue: scenes.any((s) => s.id == clip.sceneId) ? clip.sceneId : null,
+        decoration: const InputDecoration(labelText: 'Adegan terkait', isDense: true),
+        items: [const DropdownMenuItem<String?>(value: null, child: Text('Tanpa adegan')), ...scenes.map((s) => DropdownMenuItem<String?>(value: s.id, child: Text(s.title)))],
+        onChanged: enabled ? (v) => onChanged(_copy(sceneId: v, clearScene: v == null)) : null,
+      ),
       DropdownButtonFormField<int>(
         initialValue: clip.track,
         decoration: const InputDecoration(labelText: 'Track', isDense: true),
@@ -217,11 +234,12 @@ class _ClipEditor extends StatelessWidget {
     ]);
   }
 
-  TimelineClip _copy({int? track, int? startMs, int? trimStartMs, int? durationMs, double? volume}) => TimelineClip(
+  TimelineClip _copy({int? track, int? startMs, int? trimStartMs, int? durationMs, double? volume, String? sceneId, bool clearScene = false}) => TimelineClip(
     id: clip.id, assetId: clip.assetId, track: track ?? clip.track,
     startMs: startMs ?? clip.startMs, trimStartMs: trimStartMs ?? clip.trimStartMs,
     durationMs: durationMs ?? clip.durationMs, volume: volume ?? clip.volume,
     fadeInMs: clip.fadeInMs, fadeOutMs: clip.fadeOutMs,
+    sceneId: clearScene ? null : (sceneId ?? clip.sceneId),
   );
 
   Widget _slider(String label, int value, int min, int max, ValueChanged<int> onChanged) => Column(
