@@ -173,8 +173,8 @@ class ProjectPackageService {
   static bool isSafeArchivePath(String path) {
     if (path.isEmpty ||
         path.startsWith('/') ||
-        path.startsWith('\\\\') ||
-        path.contains('\\\\') ||
+        path.startsWith(String.fromCharCode(92)) ||
+        path.contains(String.fromCharCode(92)) ||
         path.contains('\u0000') ||
         RegExp(r'^[a-zA-Z]:').hasMatch(path)) {
       return false;
