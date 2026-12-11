@@ -43,18 +43,34 @@ class RenderPreflightService {
       errors.add('Renderer saat ini hanya mendukung format MP4. Format ${settings.format} belum didukung.');
     }
 
-    final assetsById = {for (final asset in project.assets) asset.id: asset};
+    final assetsById = <String, MediaAsset>{};
+    for (final asset in project.assets) {
+      if (asset.id.trim().isEmpty) {
+        errors.add('Setiap aset harus memiliki ID yang tidak kosong.');
+      } else if (assetsById.containsKey(asset.id)) {
+        errors.add('ID aset duplikat: ${asset.id}.');
+      } else {
+        assetsById[asset.id] = asset;
+      }
+      if (asset.path.trim().isEmpty) {
+        errors.add('Aset ${asset.name} tidak memiliki lokasi file.');
+      }
+    }
+    final clipIds = <String>{};
     var videoCount = 0;
     var audioCount = 0;
     var durationMs = 0;
     for (final clip in project.timeline) {
+      if (clip.id.trim().isEmpty || !clipIds.add(clip.id)) {
+        errors.add('Setiap klip harus memiliki ID unik dan tidak kosong (ID: ${clip.id}).');
+      }
       final asset = assetsById[clip.assetId];
       if (asset == null) {
         errors.add('Klip ${clip.id} merujuk aset yang tidak ditemukan.');
         continue;
       }
       if (clip.track < 0 || clip.track > 5) {
-        errors.add('Track klip ${clip.id} harus berada pada rentang 1–6.');
+        errors.add('Track klip ${clip.id} harus berada pada rentang 0–5 (track 1–6 di antarmuka).');
       }
       if (clip.startMs < 0 || clip.durationMs <= 0 || clip.trimStartMs < 0) {
         errors.add('Klip ${clip.id} memiliki posisi, trim, atau durasi tidak valid.');
