@@ -21,7 +21,7 @@ class _MotionStudioPageState extends State<MotionStudioPage> {
   String? _message;
 
   static const _motions = ['Diam', 'Zoom in', 'Zoom out', 'Pan kiri', 'Pan kanan', 'Tilt atas', 'Tilt bawah', 'Dolly in', 'Dolly out', 'Orbit', 'Tracking', 'Handheld halus'];
-  static const _transitions = ['Cut', 'Fade', 'Dissolve', 'Wipe kiri', 'Wipe kanan', 'Slide', 'Zoom transition'];
+  static const _transitions = ['Cut', 'Fade'];
 
   @override
   void initState() { super.initState(); _load(); }
@@ -134,7 +134,7 @@ class _MotionStudioPageState extends State<MotionStudioPage> {
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             value: _transition,
-            decoration: const InputDecoration(labelText: 'Transisi dari adegan sebelumnya', border: OutlineInputBorder()),
+            decoration: const InputDecoration(labelText: 'Transisi masuk adegan', helperText: 'Cut: tanpa efek. Fade: adegan masuk secara bertahap.', border: OutlineInputBorder()),
             items: _transitions.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) => setState(() => _transition = v ?? _transition),
           ),
@@ -143,7 +143,7 @@ class _MotionStudioPageState extends State<MotionStudioPage> {
         ],
         if (_message != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
         const SizedBox(height: 16),
-        const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Catatan: halaman ini menyimpan instruksi gerakan dan transisi per adegan. Animasi/generasi video nyata dan preview gerak belum dijalankan oleh engine rendering.', style: TextStyle(color: Colors.white60, height: 1.45)))),
+        const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Catatan: gerakan kamera dan transisi Cut/Fade diterapkan saat rendering FFmpeg. Preview animasi langsung di halaman ini belum tersedia. Efek Wipe, Slide, Zoom transition, dan Dissolve belum ditawarkan karena belum memiliki implementasi visual yang berbeda dan teruji.', style: TextStyle(color: Colors.white60, height: 1.45)))),
       ]),
     );
   }
