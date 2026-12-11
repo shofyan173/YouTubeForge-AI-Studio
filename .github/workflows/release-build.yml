@@ -54,21 +54,9 @@ jobs:
           if [ -f android/build.gradle.kts ]; then
             cat >> android/build.gradle.kts <<'KOTLIN'
 
-          // Apply as each Android plugin is registered; do not use afterEvaluate.
-          subprojects {
-              plugins.withId("com.android.library") {
-                  val androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      val setter = androidExtension.javaClass.methods.firstOrNull {
-                          it.name == "compileSdkVersion" &&
-                          it.parameterTypes.size == 1 &&
-                          (it.parameterTypes[0] == Int::class.javaPrimitiveType ||
-                           it.parameterTypes[0] == Int::class.java)
-                      }
-                      setter?.invoke(androidExtension, 36)
-                  }
-              }
-              plugins.withId("com.android.application") {
+          // Finalize Android SDK after all plugin build scripts have configured it.
+          gradle.projectsEvaluated {
+              allprojects {
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
@@ -85,13 +73,9 @@ jobs:
           elif [ -f android/build.gradle ]; then
             cat >> android/build.gradle <<'GROOVY'
 
-          // Apply as each Android plugin is registered; do not use afterEvaluate.
-          subprojects {
-            plugins.withId('com.android.library') {
-              def androidExtension = extensions.findByName('android')
-              if (androidExtension != null) androidExtension.compileSdkVersion(36)
-            }
-            plugins.withId('com.android.application') {
+          // Finalize Android SDK after all plugin build scripts have configured it.
+          gradle.projectsEvaluated {
+            allprojects {
               def androidExtension = extensions.findByName('android')
               if (androidExtension != null) androidExtension.compileSdkVersion(36)
             }
