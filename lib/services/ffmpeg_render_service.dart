@@ -9,6 +9,7 @@ import 'subtitle_srt_encoder.dart';
 /// Local multi-clip renderer with independent source trims and audio mixing.
 class FfmpegRenderService {
   int? _sessionId;
+  bool _isRendering = false;
 
   Future<String> renderTimeline(RenderJobPlan plan, {required String outputPath}) async {
     if (plan.format != 'MP4') throw UnsupportedError('Renderer saat ini hanya menghasilkan MP4.');
@@ -144,6 +145,8 @@ class FfmpegRenderService {
       '-movflags', '+faststart', outputPath,
     ]);
 
+    if (_isRendering) throw StateError('Render lain masih berjalan.');
+    _isRendering = true;
     try {
       final session = await FFmpegKit.executeWithArguments(args);
       _sessionId = session.getSessionId();
@@ -161,6 +164,7 @@ class FfmpegRenderService {
       return outputPath;
     } finally {
       _sessionId = null;
+      _isRendering = false;
       if (subtitleTempDir != null && await subtitleTempDir.exists()) {
         await subtitleTempDir.delete(recursive: true);
       }
@@ -171,8 +175,11 @@ class FfmpegRenderService {
       renderTimeline(plan, outputPath: outputPath);
 
   Future<void> cancel() async {
-    final id = _sessionId;
-    if (id != null) { await FFmpegKit.cancel(); _sessionId = null; }
+    // The FFmpeg session ID is only available after executeWithArguments returns.
+    // Allow cancellation during that await by tracking the active execution itself.
+    if (!_isRendering) return;
+    await FFmpegKit.cancel();
+    _sessionId = null;
   }
 
 
