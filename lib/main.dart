@@ -1,18 +1,8 @@
 import 'package:flutter/material.dart';
 import 'features/ai_studio_pages.dart';
-import 'features/studio_module_page.dart';
-import 'features/project_manager_page.dart';
-import 'features/storyboard_studio_page.dart';
-import 'features/video_timeline_page.dart';
-import 'features/subtitle_studio_page.dart';
-import 'features/audio_studio_page.dart';
-import 'features/character_studio_page.dart';
-import 'features/product_advertisement_page.dart';
-import 'features/image_studio_page.dart';
-import 'features/voice_studio_page.dart';
-import 'features/motion_studio_page.dart';
-import 'features/thumbnail_studio_page.dart';
-import 'features/export_studio_page.dart';
+import 'domain/ai_provider.dart';
+import 'services/ai_provider_service.dart';
+import 'services/script_generation_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,255 +13,136 @@ class YouTubeForgeApp extends StatelessWidget {
   const YouTubeForgeApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const seed = Color(0xFF7657F6);
-    return MaterialApp(
-      title: 'YouTubeForge AI Studio',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-          surface: const Color(0xFF11121A),
-        ),
-        scaffoldBackgroundColor: const Color(0xFF0B0C12),
-        cardTheme: CardThemeData(
-          color: const Color(0xFF171923),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0xFF292B3A)),
-          ),
-        ),
-      ),
-      home: const StudioHomePage(),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'YouTubeForge AI',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8065FF), brightness: Brightness.dark),
+      scaffoldBackgroundColor: const Color(0xFF0B0C12),
+      cardTheme: CardThemeData(color: const Color(0xFF171923), elevation: 0),
+    ),
+    home: const AutonomousHomePage(),
+  );
 }
 
-class StudioHomePage extends StatelessWidget {
-  const StudioHomePage({super.key});
+class AutonomousHomePage extends StatefulWidget {
+  const AutonomousHomePage({super.key});
+  @override
+  State<AutonomousHomePage> createState() => _AutonomousHomePageState();
+}
 
-  static const modules = <StudioModule>[
-    StudioModule('AI Script Studio', 'Ide, riset, dan naskah video', Icons.edit_note),
-    StudioModule('Storyboard Studio', 'Susun adegan dan alur visual', Icons.view_kanban_outlined),
-    StudioModule('Image Studio', 'Buat dan kelola aset gambar', Icons.image_outlined),
-    StudioModule('Voice Studio', 'Narasi, suara, dan text-to-speech', Icons.record_voice_over_outlined),
-    StudioModule('Motion Studio', 'Gerakan kamera dan animasi', Icons.movie_creation_outlined),
-    StudioModule('Video Editor', 'Timeline dan penyuntingan multi-track', Icons.video_library_outlined),
-    StudioModule('Subtitle Studio', 'Transkripsi dan subtitle', Icons.subtitles_outlined),
-    StudioModule('Audio Studio', 'Musik, efek, dan mixing audio', Icons.graphic_eq),
-    StudioModule('Thumbnail Studio', 'Desain thumbnail YouTube', Icons.photo_size_select_actual_outlined),
-    StudioModule('Export Studio', 'Render dan ekspor video', Icons.file_download_outlined),
-    StudioModule('Project Manager', 'Proyek, autosave, dan transfer', Icons.folder_open_outlined),
-    StudioModule('AI Provider Manager', 'Provider, model, dan API key', Icons.hub_outlined),
-    StudioModule('Character Studio', 'Karakter virtual laki-laki/perempuan', Icons.face_retouching_natural),
-    StudioModule('Product Advertisement', 'Produksi video promosi produk', Icons.campaign_outlined),
-  ];
+class _AutonomousHomePageState extends State<AutonomousHomePage> {
+  final _title = TextEditingController();
+  final _providers = AiProviderService();
+  late final _scripts = ScriptGenerationService(providers: _providers);
+  AiProviderKind _provider = AiProviderKind.gemini;
+  String _ratio = '16:9';
+  String _resolution = '1080p';
+  int _minutes = 3;
+  bool _busy = false;
+  String? _script;
+  String? _error;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 20,
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('YouTubeForge', style: TextStyle(fontWeight: FontWeight.w800)),
-            Text('AI STUDIO', style: TextStyle(fontSize: 10, letterSpacing: 2.4)),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Pengaturan',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiProviderSettingsPage())),
-            icon: const Icon(Icons.settings_outlined),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 1100
-              ? 4
-              : constraints.maxWidth >= 700
-                  ? 3
-                  : constraints.maxWidth >= 440
-                      ? 2
-                      : 1;
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF30245E), Color(0xFF171A2B)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFF51418A)),
-                  ),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Your complete content workspace',
-                          style: TextStyle(color: Color(0xFFC7BDFD))),
-                      SizedBox(height: 10),
-                      Text('Dari ide menjadi video.',
-                          style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
-                      SizedBox(height: 8),
-                      Text(
-                        'Rencanakan, produksi, edit, dan ekspor konten YouTube dalam satu tempat.',
-                        style: TextStyle(color: Color(0xFFD0D0DC), height: 1.45),
-                      ),
-                      SizedBox(height: 18),
-                      Row(
-                        children: [
-                          _StatusPill(icon: Icons.offline_bolt, label: 'Offline-first'),
-                          SizedBox(width: 8),
-                          _StatusPill(icon: Icons.devices, label: 'Android + Windows'),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 26),
-                const Text('Studio Modules',
-                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                const Text('14 ruang kerja produksi konten',
-                    style: TextStyle(color: Color(0xFF999BAA))),
-                const SizedBox(height: 14),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: modules.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    mainAxisExtent: 126,
-                  ),
-                  itemBuilder: (context, index) {
-                    final module = modules[index];
-                    return Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () {
-                          if (index == 2) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ImageStudioPage()));
-                          } else if (index == 1) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StoryboardStudioPage()));
-                          } else if (index == 0) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiScriptStudioPage()));
-                          } else if (index == 3) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VoiceStudioPage()));
-                          } else if (index == 4) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MotionStudioPage()));
-                          } else if (index == 5) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VideoTimelinePage()));
-                          } else if (index == 6) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SubtitleStudioPage()));
-                          } else if (index == 7) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AudioStudioPage()));
-                          } else if (index == 8) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ThumbnailStudioPage()));
-                          } else if (index == 9) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ExportStudioPage()));
-                          } else if (index == 10) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProjectManagerPage()));
-                          } else if (index == 13) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductAdvertisementPage()));
-                          } else if (index == 12) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CharacterStudioPage()));
-                          } else if (index == 11) {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiProviderSettingsPage()));
-                          } else {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => StudioModulePage(module: module.name)));
-                          }
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(module.icon, color: const Color(0xFFB7A8FF), size: 25),
-                              const Spacer(),
-                              Text(module.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 4),
-                              Text(module.description,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 11, color: Color(0xFF9A9CAB))),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 22),
-                const Text('Fondasi aplikasi',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(
-                      'Ruang kerja untuk seluruh 14 modul kini tersedia di navigasi. Integrasi mesin produksi media, penyimpanan lintas modul, serta pengujian Android dan Windows masih berlangsung; modul belum dinyatakan siap produksi.',
-                      style: TextStyle(color: Color(0xFFB8BAC8), height: 1.5),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
+  void dispose() {
+    _title.dispose();
+    _scripts.close();
+    super.dispose();
   }
 
-}
+  Future<void> _generate() async {
+    final topic = _title.text.trim();
+    if (topic.isEmpty) {
+      setState(() => _error = 'Masukkan judul atau topik video terlebih dahulu.');
+      return;
+    }
+    setState(() { _busy = true; _error = null; _script = null; });
+    try {
+      final result = await _scripts.generate(
+        ScriptRequest(topic: topic, language: 'Indonesia', durationMinutes: _minutes,
+          audience: 'Penonton umum', style: 'Cinematic dan menarik'),
+        _provider,
+      );
+      if (mounted) setState(() => _script = result);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
-class StudioModule {
-  const StudioModule(this.name, this.description, this.icon);
-  final String name;
-  final String description;
-  final IconData icon;
-}
-
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
+  Widget _choice<T>(String label, T value, T selected, List<T> values, String Function(T) text, ValueChanged<T> onChanged) =>
+    DropdownButtonFormField<T>(
+      value: selected,
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      items: values.map((v) => DropdownMenuItem(value: v, child: Text(text(v)))).toList(),
+      onChanged: _busy ? null : (v) { if (v != null) onChanged(v); },
+    );
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: const Color(0x33202030),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0x667F70C8)),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('YouTubeForge AI', style: TextStyle(fontWeight: FontWeight.w800)),
+        Text('AUTONOMOUS CONTENT CREATOR', style: TextStyle(fontSize: 9, letterSpacing: 1.5)),
+      ]),
+      actions: [IconButton(tooltip: 'Pengaturan AI', icon: const Icon(Icons.settings_outlined),
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiProviderSettingsPage())))],
+    ),
+    body: ListView(padding: const EdgeInsets.all(20), children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(colors: [Color(0xFF30245E), Color(0xFF171A2B)]),
+          border: Border.all(color: const Color(0xFF51418A)),
+        ),
+        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.auto_awesome, size: 30, color: Color(0xFFD2C9FF)),
+          SizedBox(height: 12),
+          Text('Dari judul menjadi video', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          SizedBox(height: 8),
+          Text('Tentukan kebutuhan video. AI akan menyiapkan proses produksi secara otomatis.', style: TextStyle(height: 1.5, color: Color(0xFFD0D0DC))),
+        ]),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: const Color(0xFFD2C9FF)),
-          const SizedBox(width: 5),
-          Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFFE0DCFA))),
-        ],
+      const SizedBox(height: 24),
+      TextField(controller: _title, minLines: 2, maxLines: 3,
+        decoration: const InputDecoration(labelText: 'Judul / ide konten', hintText: 'Contoh: Sejarah kerajaan Majapahit', border: OutlineInputBorder(), prefixIcon: Icon(Icons.title))),
+      const SizedBox(height: 14),
+      Row(children: [
+        Expanded(child: _choice<String>('Resolusi', _resolution, _resolution, const ['480p','720p','1080p','1440p','2160p'], (v)=>v, (v)=>setState(()=>_resolution=v))),
+        const SizedBox(width: 12),
+        Expanded(child: _choice<String>('Ukuran layar', _ratio, _ratio, const ['16:9','9:16','1:1'], (v)=>v, (v)=>setState(()=>_ratio=v))),
+      ]),
+      const SizedBox(height: 18),
+      Text('Durasi video: $_minutes menit', style: Theme.of(context).textTheme.titleSmall),
+      Slider(value: _minutes.toDouble(), min: 1, max: 60, divisions: 59, label: '$_minutes menit',
+        onChanged: _busy ? null : (v)=>setState(()=>_minutes=v.round())),
+      const SizedBox(height: 8),
+      FilledButton.icon(
+        onPressed: _busy ? null : _generate,
+        icon: _busy ? const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)) : const Icon(Icons.movie_creation_outlined),
+        label: Text(_busy ? 'Menyiapkan produksi…' : 'Generate Video'),
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
       ),
-    );
-  }
+      if (_error != null) ...[
+        const SizedBox(height: 14),
+        Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      ],
+      if (_script != null) ...[
+        const SizedBox(height: 20),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Tahap naskah selesai', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          const SizedBox(height: 8),
+          Text('Spesifikasi: $_resolution • $_ratio • $_minutes menit'),
+          const SizedBox(height: 12),
+          SelectableText(_script!, style: const TextStyle(height: 1.5)),
+          const SizedBox(height: 10),
+          const Text('Catatan: tahap naskah sudah terhubung. Pembuatan visual, video, audio, dan render otomatis belum dianggap selesai sampai provider media terhubung dan file MP4 berhasil diuji.', style: TextStyle(color: Colors.orangeAccent, height: 1.4)),
+        ]))),
+      ],
+    ]),
+  );
 }
