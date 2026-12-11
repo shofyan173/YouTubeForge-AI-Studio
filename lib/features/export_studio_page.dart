@@ -64,7 +64,7 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
       'Klip visual: ${r.videoClipCount} • klip audio: ${r.audioClipCount}',
       ...r.errors.map((e) => 'ERROR: $e'),
       ...r.warnings.map((w) => 'PERINGATAN: $w'),
-      'Renderer mendukung beberapa klip visual pada timeline dan mixing audio. Subtitle burn-in belum tersedia.',
+      'Renderer mendukung beberapa klip visual, mixing audio, dan subtitle burn-in pada MP4.',
     ].join('\n'));
   }
 
@@ -91,8 +91,8 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
     setState(() { _busy = true; _message = 'Memeriksa proyek...'; });
     try {
       final plan = RenderJobPlanService().create(p);
-      if (plan.format != 'MP4' || plan.subtitles.isNotEmpty) {
-        throw UnsupportedError('Renderer saat ini mendukung MP4. Subtitle burn-in belum tersedia; hapus subtitle dari timeline sebelum render.');
+      if (plan.format != 'MP4') {
+        throw UnsupportedError('Renderer saat ini hanya mendukung MP4.');
       }
       final base = p.title.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]+'), '_');
       final path = await FilePicker.platform.saveFile(
