@@ -77,7 +77,7 @@ class PlatformRenderBackend implements RenderBackend {
       );
       final path = result?['outputPath'] as String?;
       if (path == null || path.trim().isEmpty) {
-        throw const PlatformException(
+        throw PlatformException(
           code: 'INVALID_RENDER_RESPONSE',
           message: 'Mesin render tidak mengembalikan lokasi file keluaran.',
         );
