@@ -8,7 +8,6 @@ import 'subtitle_srt_encoder.dart';
 
 /// Local multi-clip renderer with independent source trims and audio mixing.
 class FfmpegRenderService {
-  int? _sessionId;
   bool _isRendering = false;
 
   Future<String> renderTimeline(RenderJobPlan plan, {required String outputPath}) async {
@@ -149,9 +148,7 @@ class FfmpegRenderService {
     _isRendering = true;
     try {
       final session = await FFmpegKit.executeWithArguments(args);
-      _sessionId = session.getSessionId();
       final code = await session.getReturnCode();
-      _sessionId = null;
       if (ReturnCode.isCancel(code)) throw StateError('Render dibatalkan.');
       if (!ReturnCode.isSuccess(code)) {
         final logs = await session.getOutput();
@@ -163,7 +160,6 @@ class FfmpegRenderService {
       }
       return outputPath;
     } finally {
-      _sessionId = null;
       _isRendering = false;
       if (subtitleTempDir != null && await subtitleTempDir.exists()) {
         await subtitleTempDir.delete(recursive: true);
@@ -179,7 +175,6 @@ class FfmpegRenderService {
     // Allow cancellation during that await by tracking the active execution itself.
     if (!_isRendering) return;
     await FFmpegKit.cancel();
-    _sessionId = null;
   }
 
 
