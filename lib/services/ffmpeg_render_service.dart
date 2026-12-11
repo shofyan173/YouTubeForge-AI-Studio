@@ -160,7 +160,9 @@ class FfmpegRenderService {
     }
     return cues.asMap().entries.map((entry) {
       final cue = entry.value;
-      final safeText = cue.text.replaceAll(RegExp(r'\\r?\\n'), '\\n');
+      final safeText = cue.text
+          .replaceAll('\\r\\n', '\\n')
+          .replaceAll('\\r', '\\n');
       return '${entry.key + 1}\\n${stamp(cue.startMs)} --> ${stamp(cue.endMs)}\\n$safeText';
     }).join('\\n\\n');
   }
