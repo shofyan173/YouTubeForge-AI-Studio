@@ -10,6 +10,7 @@ class RenderJobPlan {
     required this.outputHeight,
     required this.frameRate,
     required this.format,
+    required this.quality,
     required this.videoCodec,
     required this.audioCodec,
     required this.durationMs,
@@ -17,7 +18,7 @@ class RenderJobPlan {
     required this.subtitles,
   });
 
-  final String projectId, format, videoCodec, audioCodec;
+  final String projectId, format, quality, videoCodec, audioCodec;
   final int outputWidth, outputHeight, frameRate, durationMs;
   final List<RenderSegment> segments;
   final List<SubtitleCue> subtitles;
@@ -30,6 +31,7 @@ class RenderJobPlan {
       'height': outputHeight,
       'frameRate': frameRate,
       'format': format,
+      'quality': quality,
       'videoCodec': videoCodec,
       'audioCodec': audioCodec,
       'durationMs': durationMs,
@@ -122,6 +124,7 @@ class RenderJobPlanService {
       outputHeight: check.height,
       frameRate: check.frameRate,
       format: project.exportSettings.format,
+      quality: project.exportSettings.quality,
       videoCodec: 'H.264',
       audioCodec: 'AAC',
       durationMs: check.durationMs,
