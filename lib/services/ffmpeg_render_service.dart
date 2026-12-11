@@ -171,8 +171,7 @@ class FfmpegRenderService {
       renderTimeline(plan, outputPath: outputPath);
 
   Future<void> cancel() async {
-    // The FFmpeg session ID is only available after executeWithArguments returns.
-    // Allow cancellation during that await by tracking the active execution itself.
+    // Track execution state so cancellation also works during FFmpeg startup.
     if (!_isRendering) return;
     await FFmpegKit.cancel();
   }
