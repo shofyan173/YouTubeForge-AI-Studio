@@ -48,6 +48,46 @@ jobs:
           grep -nE "compileSdk|minSdk" android/app/build.gradle*
           grep -qE "compileSdk([[:space:]]*=[[:space:]]*36|Version[[:space:]]+36)" android/app/build.gradle*
           grep -qE "minSdk([[:space:]]*=[[:space:]]*26|Version[[:space:]]+26)" android/app/build.gradle*
+      - name: Enforce SDK 36 for every Android plugin
+        shell: bash
+        run: |
+          if [ -f android/build.gradle.kts ]; then
+            cat >> android/build.gradle.kts <<'KOTLIN'
+
+          // Keep every Android plugin aligned with the API level required by current dependencies.
+          subprojects {
+              afterEvaluate {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val sdkMethod = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "compileSdkVersion" &&
+                          it.parameterTypes.size == 1 &&
+                          (it.parameterTypes[0] == Int::class.javaPrimitiveType ||
+                           it.parameterTypes[0] == Int::class.java)
+                      }
+                      sdkMethod?.invoke(androidExtension, 36)
+                  }
+              }
+          }
+          KOTLIN
+          elif [ -f android/build.gradle ]; then
+            cat >> android/build.gradle <<'GROOVY'
+
+          // Keep every Android plugin aligned with the API level required by current dependencies.
+          subprojects {
+            afterEvaluate { project ->
+              def androidExtension = project.extensions.findByName("android")
+              if (androidExtension != null) {
+                androidExtension.compileSdkVersion(36)
+              }
+            }
+          }
+          GROOVY
+          else
+            echo "Android root Gradle file not found" >&2
+            exit 1
+          fi
+          echo "Android subproject SDK override installed."
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze and test
@@ -97,7 +137,7 @@ jobs:
           AppId={{8A5E7F16-5F1A-4D1C-9B8D-8A9A4F6C3B20}
           AppName=AI YouTube Content Studio
           AppVersion=0.3.0
-          DefaultDirName={autopf}\\AI YouTube Content Studio
+          DefaultDirName={autopf}\AI YouTube Content Studio
           DefaultGroupName=AI YouTube Content Studio
           OutputDir=release
           OutputBaseFilename=AIYouTubeContentStudio-Windows-Setup
@@ -107,11 +147,11 @@ jobs:
           WizardStyle=modern
 
           [Files]
-          Source: "build\\windows\\x64\\runner\\Release\\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+          Source: "build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
           [Icons]
-          Name: "{group}\\AI YouTube Content Studio"; Filename: "{app}\\youtube_forge_ai_studio.exe"
-          Name: "{autodesktop}\\AI YouTube Content Studio"; Filename: "{app}\\youtube_forge_ai_studio.exe"; Tasks: desktopicon
+          Name: "{group}\AI YouTube Content Studio"; Filename: "{app}\youtube_forge_ai_studio.exe"
+          Name: "{autodesktop}\AI YouTube Content Studio"; Filename: "{app}\youtube_forge_ai_studio.exe"; Tasks: desktopicon
 
           [Tasks]
           Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
@@ -120,7 +160,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release | Out-Null
-          & "C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe" installer.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
