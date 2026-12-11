@@ -3,6 +3,7 @@ import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'render_job_plan_service.dart';
 import 'camera_motion_filter.dart';
+import 'scene_transition_filter.dart';
 import 'subtitle_srt_encoder.dart';
 
 /// Local multi-clip renderer with independent source trims and audio mixing.
@@ -72,6 +73,11 @@ class FfmpegRenderService {
         durationMs: s.durationMs,
       );
       if (cameraMotion != null) visualChain.add(cameraMotion);
+      final transition = SceneTransitionFilter.build(
+        transition: s.transition,
+        durationMs: s.durationMs,
+      );
+      if (transition != null) visualChain.add(transition);
       filters.add('[$input:v:0]${visualChain.join(',')}[$label]');
       filters.add('[$base][$label]overlay=0:0:eof_action=pass:shortest=0:'
         "enable='between(t,$start,$end)'[$next]");
