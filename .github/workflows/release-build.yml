@@ -54,18 +54,30 @@ jobs:
           if [ -f android/build.gradle.kts ]; then
             cat >> android/build.gradle.kts <<'KOTLIN'
 
-          // Keep every Android plugin aligned with the API level required by current dependencies.
+          // Apply as each Android plugin is registered; do not use afterEvaluate.
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
-                      val sdkMethod = androidExtension.javaClass.methods.firstOrNull {
+                      val setter = androidExtension.javaClass.methods.firstOrNull {
                           it.name == "compileSdkVersion" &&
                           it.parameterTypes.size == 1 &&
                           (it.parameterTypes[0] == Int::class.javaPrimitiveType ||
                            it.parameterTypes[0] == Int::class.java)
                       }
-                      sdkMethod?.invoke(androidExtension, 36)
+                      setter?.invoke(androidExtension, 36)
+                  }
+              }
+              plugins.withId("com.android.application") {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val setter = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "compileSdkVersion" &&
+                          it.parameterTypes.size == 1 &&
+                          (it.parameterTypes[0] == Int::class.javaPrimitiveType ||
+                           it.parameterTypes[0] == Int::class.java)
+                      }
+                      setter?.invoke(androidExtension, 36)
                   }
               }
           }
@@ -73,13 +85,15 @@ jobs:
           elif [ -f android/build.gradle ]; then
             cat >> android/build.gradle <<'GROOVY'
 
-          // Keep every Android plugin aligned with the API level required by current dependencies.
+          // Apply as each Android plugin is registered; do not use afterEvaluate.
           subprojects {
-            afterEvaluate { project ->
-              def androidExtension = project.extensions.findByName("android")
-              if (androidExtension != null) {
-                androidExtension.compileSdkVersion(36)
-              }
+            plugins.withId('com.android.library') {
+              def androidExtension = extensions.findByName('android')
+              if (androidExtension != null) androidExtension.compileSdkVersion(36)
+            }
+            plugins.withId('com.android.application') {
+              def androidExtension = extensions.findByName('android')
+              if (androidExtension != null) androidExtension.compileSdkVersion(36)
             }
           }
           GROOVY
@@ -87,7 +101,7 @@ jobs:
             echo "Android root Gradle file not found" >&2
             exit 1
           fi
-          echo "Android subproject SDK override installed."
+          echo "Android plugin SDK override installed."
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze and test
