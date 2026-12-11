@@ -51,21 +51,16 @@ jobs:
       - name: Enforce SDK 36 for every Android plugin
         shell: bash
         run: |
-          # Flutter plugins are downloaded into PUB_CACHE by pub get.
-          # Patch their generated Android library build files directly,
-          # while keeping the application's minSdk at 26.
-          find "${PUB_CACHE:-$HOME/.pub-cache}/hosted" -type f \\
-            \( -name "build.gradle" -o -name "build.gradle.kts" \) \\
-            -path "*/android/*" -print0 2>/dev/null | while IFS= read -r -d '' file; do
-              sed -i -E \\
-                -e 's/compileSdk[[:space:]]*=[[:space:]]*34/compileSdk = 36/g' \\
-                -e 's/compileSdkVersion[[:space:]]+34/compileSdkVersion 36/g' \\
-                -e 's/compileSdk[[:space:]]+34/compileSdk 36/g' "$file"
-          done
-          echo "Patched Flutter plugin Android compileSdk declarations:"
-          grep -R -n -E 'compileSdk(Version)?[[:space:]]*(=| )36' \\
-            "${PUB_CACHE:-$HOME/.pub-cache}/hosted" --include='build.gradle' \\
-            --include='build.gradle.kts' 2>/dev/null | head -80 || true
+          plugin_root="${PUB_CACHE:-$HOME/.pub-cache}/hosted"
+          if [ ! -d "$plugin_root" ]; then
+            echo "Flutter plugin cache not found: $plugin_root" >&2
+            exit 1
+          fi
+          while IFS= read -r -d '' file; do
+            sed -i -E -e 's/compileSdk[[:space:]]*=[[:space:]]*34/compileSdk = 36/g' -e 's/compileSdkVersion[[:space:]]+34/compileSdkVersion 36/g' -e 's/compileSdk[[:space:]]+34/compileSdk 36/g' "$file"
+          done < <(find "$plugin_root" -type f -path '*/android/*' \( -name 'build.gradle' -o -name 'build.gradle.kts' \) -print0)
+          echo "Plugin SDK declarations after patch:"
+          grep -R -n -E 'compileSdk(Version)?[[:space:]]*(=| )36' "$plugin_root" --include='build.gradle' --include='build.gradle.kts' 2>/dev/null | head -80 || true
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze and test
