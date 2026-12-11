@@ -144,23 +144,27 @@ class FfmpegRenderService {
       '-movflags', '+faststart', outputPath,
     ]);
 
-    final session = await FFmpegKit.executeWithArguments(args);
-    _sessionId = session.getSessionId();
-    final code = await session.getReturnCode();
-    _sessionId = null;
-    if (subtitleTempDir != null && await subtitleTempDir.exists()) {
-      await subtitleTempDir.delete(recursive: true);
+    try {
+      final session = await FFmpegKit.executeWithArguments(args);
+      _sessionId = session.getSessionId();
+      final code = await session.getReturnCode();
+      _sessionId = null;
+      if (ReturnCode.isCancel(code)) throw StateError('Render dibatalkan.');
+      if (!ReturnCode.isSuccess(code)) {
+        final logs = await session.getOutput();
+        throw StateError('FFmpeg gagal membuat video. ${logs ?? ''}');
+      }
+      final output = File(outputPath);
+      if (!await output.exists() || await output.length() == 0) {
+        throw StateError('FFmpeg selesai tetapi file keluaran kosong/tidak ditemukan.');
+      }
+      return outputPath;
+    } finally {
+      _sessionId = null;
+      if (subtitleTempDir != null && await subtitleTempDir.exists()) {
+        await subtitleTempDir.delete(recursive: true);
+      }
     }
-    if (ReturnCode.isCancel(code)) throw StateError('Render dibatalkan.');
-    if (!ReturnCode.isSuccess(code)) {
-      final logs = await session.getOutput();
-      throw StateError('FFmpeg gagal membuat video. ${logs ?? ''}');
-    }
-    final output = File(outputPath);
-    if (!await output.exists() || await output.length() == 0) {
-      throw StateError('FFmpeg selesai tetapi file keluaran kosong/tidak ditemukan.');
-    }
-    return outputPath;
   }
 
   Future<String> renderSingleVisualClip(RenderJobPlan plan, {required String outputPath}) =>
