@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'render_job_plan_service.dart';
+import 'camera_motion_filter.dart';
 import 'subtitle_srt_encoder.dart';
 
 /// Local multi-clip renderer with independent source trims and audio mixing.
@@ -53,9 +54,25 @@ class FfmpegRenderService {
       final start = (s.startMs / 1000).toStringAsFixed(3);
       final end = ((s.startMs + s.durationMs) / 1000).toStringAsFixed(3);
       final label = 'visual$i', next = 'base${i + 1}';
-      filters.add('[$input:v:0]trim=duration=${(s.durationMs / 1000).toStringAsFixed(3)},'
-        'setpts=PTS-STARTPTS,scale=$w:$h:force_original_aspect_ratio=decrease,'
-        'pad=$w:$h:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${plan.frameRate},format=yuv420p[$label]');
+      final visualChain = <String>[
+        'trim=duration=${(s.durationMs / 1000).toStringAsFixed(3)}',
+        'setpts=PTS-STARTPTS',
+        'scale=$w:$h:force_original_aspect_ratio=decrease',
+        'pad=$w:$h:(ow-iw)/2:(oh-ih)/2',
+        'setsar=1',
+        'fps=${plan.frameRate}',
+        'format=yuv420p',
+      ];
+      final cameraMotion = CameraMotionFilter.build(
+        motion: s.cameraMotion,
+        intensity: s.motionIntensity,
+        width: w,
+        height: h,
+        frameRate: plan.frameRate,
+        durationMs: s.durationMs,
+      );
+      if (cameraMotion != null) visualChain.add(cameraMotion);
+      filters.add('[$input:v:0]${visualChain.join(',')}[$label]');
       filters.add('[$base][$label]overlay=0:0:eof_action=pass:shortest=0:'
         "enable='between(t,$start,$end)'[$next]");
       base = next;
