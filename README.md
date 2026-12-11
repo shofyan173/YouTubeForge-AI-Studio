@@ -77,10 +77,12 @@ These deliverables will only be marked complete after implementation and end-to-
 
 ## Local video rendering (initial engine)
 
-The first FFmpeg integration targets one visual source clip (video or still image)
-and exports a local MP4. It deliberately rejects multi-clip timelines instead
-of silently omitting tracks. Audio mixing, transitions, motion effects, subtitle
-burn-in, thumbnail rendering, and long-form render queue support remain pending.
+The FFmpeg timeline renderer now accepts multiple video/image clips positioned
+on the project timeline and mixes audio/voice-over tracks with clip gain and
+fade-in/fade-out. It composites visual tracks over a black canvas and exports
+local MP4. Subtitle burn-in, transitions, motion effects, thumbnail rendering,
+and a managed long-form render queue remain pending. Complex overlapping visual
+layers and device codec/performance combinations still need dedicated testing.
 
 The current FFmpeg dependency is the LGPL full variant (without the package's
 GPL-only codec bundle). FFmpeg and bundled third-party notices must accompany
