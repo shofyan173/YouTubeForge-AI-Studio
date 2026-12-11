@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:youtubeforge_ai_studio/services/ffmpeg_filter_path.dart';
+import 'package:youtube_forge_ai_studio/services/ffmpeg_filter_path.dart';
 
 void main() {
   group('FfmpegFilterPath.escape', () {
