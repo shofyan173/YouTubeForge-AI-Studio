@@ -39,8 +39,8 @@ class RenderPreflightService {
     if (settings.frameRate < 1 || settings.frameRate > 120) {
       errors.add('Frame rate harus berada pada rentang 1–120 FPS.');
     }
-    if (!['MP4', 'MOV'].contains(settings.format)) {
-      errors.add('Format keluaran tidak didukung: ${settings.format}.');
+    if (settings.format != 'MP4') {
+      errors.add('Renderer saat ini hanya mendukung format MP4. Format ${settings.format} belum didukung.');
     }
 
     final assetsById = {for (final asset in project.assets) asset.id: asset};
