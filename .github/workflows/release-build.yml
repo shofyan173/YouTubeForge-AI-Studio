@@ -1,0 +1,141 @@
+name: YouTubeForge Release Builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android platform
+        run: flutter create --platforms=android --project-name youtube_forge_ai_studio .
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze and test
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test --reporter expanded
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Rename APK
+        run: |
+          mkdir -p release
+          cp build/app/outputs/flutter-apk/app-release.apk release/AIYouTubeContentStudio.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release/AIYouTubeContentStudio.apk
+          if-no-files-found: error
+
+  windows:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+      - name: Generate Windows platform
+        run: flutter create --platforms=windows --project-name youtube_forge_ai_studio .
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze and test
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test --reporter expanded
+      - name: Build Windows release
+        run: flutter build windows --release
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Create installer script
+        shell: pwsh
+        run: |
+          @'
+          [Setup]
+          AppId={{8A5E7F16-5F1A-4D1C-9B8D-8A9A4F6C3B20}
+          AppName=AI YouTube Content Studio
+          AppVersion=0.3.0
+          DefaultDirName={autopf}\AI YouTube Content Studio
+          DefaultGroupName=AI YouTube Content Studio
+          OutputDir=release
+          OutputBaseFilename=AIYouTubeContentStudio-Windows-Setup
+          ArchitecturesInstallIn64BitMode=x64
+          Compression=lzma2
+          SolidCompression=yes
+          WizardStyle=modern
+
+          [Files]
+          Source: "build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+
+          [Icons]
+          Name: "{group}\AI YouTube Content Studio"; Filename: "{app}\youtube_forge_ai_studio.exe"
+          Name: "{autodesktop}\AI YouTube Content Studio"; Filename: "{app}\youtube_forge_ai_studio.exe"; Tasks: desktopicon
+
+          [Tasks]
+          Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
+          '@ | Set-Content -Encoding ASCII installer.iss
+      - name: Compile Windows installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: release/AIYouTubeContentStudio-Windows-Setup.exe
+          if-no-files-found: error
+
+  bundle:
+    name: Assemble source and combined ZIP
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: package
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: package
+      - name: Create source archive
+        run: |
+          git archive --format=zip --output=YouTubeForge-AI-Studio-Source.zip HEAD
+      - name: Create combined archive
+        run: |
+          mkdir -p bundle
+          cp package/AIYouTubeContentStudio.apk bundle/
+          cp package/AIYouTubeContentStudio-Windows-Setup.exe bundle/
+          cp YouTubeForge-AI-Studio-Source.zip bundle/
+          cd bundle
+          zip -9 ../YouTubeForge-AI-Studio.zip *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YouTubeForge-AI-Studio-release-bundle
+          path: |
+            YouTubeForge-AI-Studio.zip
+            YouTubeForge-AI-Studio-Source.zip
+            bundle/AIYouTubeContentStudio.apk
+            bundle/AIYouTubeContentStudio-Windows-Setup.exe
+          if-no-files-found: error
