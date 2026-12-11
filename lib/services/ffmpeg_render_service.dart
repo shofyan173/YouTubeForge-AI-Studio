@@ -95,13 +95,7 @@ class FfmpegRenderService {
       subtitleTempDir = await Directory.systemTemp.createTemp('youtubeforge_subtitles_');
       final subtitleFile = File('${subtitleTempDir.path}${Platform.pathSeparator}captions.srt');
       await subtitleFile.writeAsString(SubtitleSrtEncoder.encode(cues), flush: true);
-      final filterPath = subtitleFile.absolute.path
-          .replaceAll('\\', '/')
-          .replaceAll(':', r'\:')
-          .replaceAll("'", r"\'")
-          .replaceAll(',', r'\,')
-          .replaceAll('[', r'\[')
-          .replaceAll(']', r'\]');
+      final filterPath = FfmpegFilterPath.escape(subtitleFile.absolute.path);
       filters.add('[$base]subtitles=filename=$filterPath:charenc=UTF-8[subtitled]');
       base = 'subtitled';
     }
