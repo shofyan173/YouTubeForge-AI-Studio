@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'render_job_plan_service.dart';
+import 'ffmpeg_filter_path.dart';
 import 'camera_motion_filter.dart';
 import 'scene_transition_filter.dart';
 import 'subtitle_srt_encoder.dart';
