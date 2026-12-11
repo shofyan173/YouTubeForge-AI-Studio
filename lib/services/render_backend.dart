@@ -29,7 +29,7 @@ class RenderProgress {
     final rawProgress = (map['progress'] as num?)?.toDouble() ?? 0;
     return RenderProgress(
       state: state,
-      progress: rawProgress.clamp(0.0, 1.0),
+      progress: rawProgress.clamp(0.0, 1.0).toDouble(),
       message: map['message'] as String? ?? '',
       outputPath: map['outputPath'] as String?,
     );
