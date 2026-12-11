@@ -3,6 +3,7 @@ import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import '../domain/studio_project.dart';
 import 'render_job_plan_service.dart';
+import 'subtitle_srt_encoder.dart';
 
 /// Local multi-clip renderer with independent source trims and audio mixing.
 class FfmpegRenderService {
@@ -71,7 +72,7 @@ class FfmpegRenderService {
       }
       subtitleTempDir = await Directory.systemTemp.createTemp('youtubeforge_subtitles_');
       final subtitleFile = File('${subtitleTempDir.path}${Platform.pathSeparator}captions.srt');
-      await subtitleFile.writeAsString(_toSrt(cues), flush: true);
+      await subtitleFile.writeAsString(SubtitleSrtEncoder.encode(cues), flush: true);
       final filterPath = subtitleFile.absolute.path
           .replaceAll('\\', '/')
           .replaceAll(':', r'\\:')
@@ -148,25 +149,6 @@ class FfmpegRenderService {
     if (id != null) { await FFmpegKit.cancel(); _sessionId = null; }
   }
 
-  String _toSrt(List<SubtitleCue> cues) {
-    String stamp(int ms) {
-      final hours = ms ~/ 3600000;
-      final minutes = (ms % 3600000) ~/ 60000;
-      final seconds = (ms % 60000) ~/ 1000;
-      final millis = ms % 1000;
-      return '${hours.toString().padLeft(2, '0')}:'
-          '${minutes.toString().padLeft(2, '0')}:'
-          '${seconds.toString().padLeft(2, '0')},'
-          '${millis.toString().padLeft(3, '0')}';
-    }
-    return cues.asMap().entries.map((entry) {
-      final cue = entry.value;
-      final safeText = cue.text
-          .replaceAll('\\r\\n', '\\n')
-          .replaceAll('\\r', '\\n');
-      return '${entry.key + 1}\\n${stamp(cue.startMs)} --> ${stamp(cue.endMs)}\\n$safeText';
-    }).join('\\n\\n');
-  }
 
   String _videoBitrate(int width, int height, String quality) {
     final pixels = width * height;
