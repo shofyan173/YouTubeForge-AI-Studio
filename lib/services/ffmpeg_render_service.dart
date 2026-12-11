@@ -41,6 +41,7 @@ class FfmpegRenderService {
       }
     }
 
+    Directory? subtitleTempDir;
     final filters = <String>[];
     final w = plan.outputWidth, h = plan.outputHeight;
     filters.add('color=c=black:s=${w}x${h}:r=${plan.frameRate}:d=${(plan.durationMs / 1000).toStringAsFixed(3)}[base0]');
@@ -57,6 +58,28 @@ class FfmpegRenderService {
       filters.add('[$base][$label]overlay=0:0:eof_action=pass:shortest=0:'
         "enable='between(t,$start,$end)'[$next]");
       base = next;
+    }
+
+    if (plan.subtitles.isNotEmpty) {
+      final cues = [...plan.subtitles]
+        ..sort((a, b) => a.startMs.compareTo(b.startMs));
+      for (final cue in cues) {
+        if (cue.startMs < 0 || cue.endMs <= cue.startMs || cue.text.trim().isEmpty) {
+          throw FormatException('Data subtitle ${cue.id} tidak valid.');
+        }
+      }
+      subtitleTempDir = await Directory.systemTemp.createTemp('youtubeforge_subtitles_');
+      final subtitleFile = File('${subtitleTempDir.path}${Platform.pathSeparator}captions.srt');
+      await subtitleFile.writeAsString(_toSrt(cues), flush: true);
+      final filterPath = subtitleFile.absolute.path
+          .replaceAll('\\', '/')
+          .replaceAll(':', r'\\:')
+          .replaceAll("'", r"\\'")
+          .replaceAll(',', r'\\,')
+          .replaceAll('[', r'\\[')
+          .replaceAll(']', r'\\]');
+      filters.add('[$base]subtitles=filename=$filterPath:charenc=UTF-8[subtitled]');
+      base = 'subtitled';
     }
 
     final audioLabels = <String>[];
@@ -101,6 +124,9 @@ class FfmpegRenderService {
     _sessionId = session.getSessionId();
     final code = await session.getReturnCode();
     _sessionId = null;
+    if (subtitleTempDir != null && await subtitleTempDir.exists()) {
+      await subtitleTempDir.delete(recursive: true);
+    }
     if (ReturnCode.isCancel(code)) throw StateError('Render dibatalkan.');
     if (!ReturnCode.isSuccess(code)) {
       final logs = await session.getOutput();
@@ -119,6 +145,24 @@ class FfmpegRenderService {
   Future<void> cancel() async {
     final id = _sessionId;
     if (id != null) { await FFmpegKit.cancel(); _sessionId = null; }
+  }
+
+  String _toSrt(List<SubtitleCue> cues) {
+    String stamp(int ms) {
+      final hours = ms ~/ 3600000;
+      final minutes = (ms % 3600000) ~/ 60000;
+      final seconds = (ms % 60000) ~/ 1000;
+      final millis = ms % 1000;
+      return '${hours.toString().padLeft(2, '0')}:'
+          '${minutes.toString().padLeft(2, '0')}:'
+          '${seconds.toString().padLeft(2, '0')},'
+          '${millis.toString().padLeft(3, '0')}';
+    }
+    return cues.asMap().entries.map((entry) {
+      final cue = entry.value;
+      final safeText = cue.text.replaceAll(RegExp(r'\\r?\\n'), '\\n');
+      return '${entry.key + 1}\\n${stamp(cue.startMs)} --> ${stamp(cue.endMs)}\\n$safeText';
+    }).join('\\n\\n');
   }
 
   String _videoBitrate(int width, int height, String quality) {
