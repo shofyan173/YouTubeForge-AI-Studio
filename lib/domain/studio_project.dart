@@ -14,12 +14,13 @@ class MediaAsset {
 }
 
 class TimelineClip {
-  const TimelineClip({required this.id, required this.assetId, required this.track, required this.startMs, required this.durationMs, this.trimStartMs = 0, this.volume = 1, this.fadeInMs = 0, this.fadeOutMs = 0});
+  const TimelineClip({required this.id, required this.assetId, required this.track, required this.startMs, required this.durationMs, this.trimStartMs = 0, this.volume = 1, this.fadeInMs = 0, this.fadeOutMs = 0, this.sceneId});
   final String id, assetId;
+  final String? sceneId;
   final int track, startMs, durationMs, trimStartMs, fadeInMs, fadeOutMs;
   final double volume;
-  Map<String, Object?> toJson() => {'id': id, 'assetId': assetId, 'track': track, 'startMs': startMs, 'durationMs': durationMs, 'trimStartMs': trimStartMs, 'volume': volume, 'fadeInMs': fadeInMs, 'fadeOutMs': fadeOutMs};
-  factory TimelineClip.fromJson(Map<String, dynamic> j) => TimelineClip(id: j['id'] as String, assetId: j['assetId'] as String, track: (j['track'] as num).toInt(), startMs: (j['startMs'] as num).toInt(), durationMs: (j['durationMs'] as num).toInt(), trimStartMs: (j['trimStartMs'] as num?)?.toInt() ?? 0, volume: (j['volume'] as num?)?.toDouble() ?? 1, fadeInMs: (j['fadeInMs'] as num?)?.toInt() ?? 0, fadeOutMs: (j['fadeOutMs'] as num?)?.toInt() ?? 0);
+  Map<String, Object?> toJson() => {'id': id, 'assetId': assetId, 'track': track, 'startMs': startMs, 'durationMs': durationMs, 'trimStartMs': trimStartMs, 'volume': volume, 'fadeInMs': fadeInMs, 'fadeOutMs': fadeOutMs, 'sceneId': sceneId};
+  factory TimelineClip.fromJson(Map<String, dynamic> j) => TimelineClip(id: j['id'] as String, assetId: j['assetId'] as String, track: (j['track'] as num).toInt(), startMs: (j['startMs'] as num).toInt(), durationMs: (j['durationMs'] as num).toInt(), trimStartMs: (j['trimStartMs'] as num?)?.toInt() ?? 0, volume: (j['volume'] as num?)?.toDouble() ?? 1, fadeInMs: (j['fadeInMs'] as num?)?.toInt() ?? 0, fadeOutMs: (j['fadeOutMs'] as num?)?.toInt() ?? 0, sceneId: j['sceneId'] as String?);
 }
 
 class StoryScene {
