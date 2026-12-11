@@ -8,6 +8,7 @@ void main() {
   StudioProject sample({
     List<TimelineClip> clips = const [],
     List<SubtitleCue> subtitles = const [],
+    List<StoryScene> scenes = const [],
   }) => StudioProject(
     id: 'project-1',
     title: 'Render plan',
@@ -18,6 +19,7 @@ void main() {
       MediaAsset(id: 'music', name: 'music.mp3', path: '/media/music.mp3', kind: MediaKind.audio, durationMs: 30000),
     ],
     timeline: clips,
+    scenes: scenes,
     subtitles: subtitles,
   );
 
@@ -45,6 +47,37 @@ void main() {
     expect(plan.segments[1].sourceStartMs, 3000);
     expect(plan.subtitles.single.text, 'Halo');
     expect(plan.toJson()['schemaVersion'], 1);
+  });
+
+  test('carries Motion Studio settings from the exact linked scene', () {
+    final project = sample(
+      scenes: const [
+        StoryScene(id: 'scene-a', title: 'Pembuka', cameraMotion: 'Zoom in', motionIntensity: 0.8, transition: 'Fade'),
+        StoryScene(id: 'scene-b', title: 'Penutup', cameraMotion: 'Pan kiri', motionIntensity: 0.3, transition: 'Dissolve'),
+      ],
+      clips: const [
+        TimelineClip(id: 'linked', assetId: 'video', track: 0, startMs: 0, durationMs: 5000, sceneId: 'scene-b'),
+        TimelineClip(id: 'unlinked', assetId: 'video', track: 0, startMs: 5000, durationMs: 5000),
+        TimelineClip(id: 'stale', assetId: 'video', track: 0, startMs: 10000, durationMs: 5000, sceneId: 'missing-scene'),
+      ],
+    );
+
+    final plan = RenderJobPlanService().create(project);
+    final linked = plan.segments.firstWhere((s) => s.clipId == 'linked');
+    expect(linked.sceneId, 'scene-b');
+    expect(linked.cameraMotion, 'Pan kiri');
+    expect(linked.motionIntensity, 0.3);
+    expect(linked.transition, 'Dissolve');
+
+    final unlinked = plan.segments.firstWhere((s) => s.clipId == 'unlinked');
+    expect(unlinked.cameraMotion, 'Diam');
+    expect(unlinked.motionIntensity, 0.5);
+    expect(unlinked.transition, 'Cut');
+
+    final stale = plan.segments.firstWhere((s) => s.clipId == 'stale');
+    expect(stale.sceneId, 'missing-scene');
+    expect(stale.cameraMotion, 'Diam');
+    expect(stale.transition, 'Cut');
   });
 
   test('refuses invalid project before generating a plan', () {
