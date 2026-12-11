@@ -97,11 +97,11 @@ class FfmpegRenderService {
       await subtitleFile.writeAsString(SubtitleSrtEncoder.encode(cues), flush: true);
       final filterPath = subtitleFile.absolute.path
           .replaceAll('\\', '/')
-          .replaceAll(':', r'\\:')
-          .replaceAll("'", r"\\'")
-          .replaceAll(',', r'\\,')
-          .replaceAll('[', r'\\[')
-          .replaceAll(']', r'\\]');
+          .replaceAll(':', r'\:')
+          .replaceAll("'", r"\'")
+          .replaceAll(',', r'\,')
+          .replaceAll('[', r'\[')
+          .replaceAll(']', r'\]');
       filters.add('[$base]subtitles=filename=$filterPath:charenc=UTF-8[subtitled]');
       base = 'subtitled';
     }
