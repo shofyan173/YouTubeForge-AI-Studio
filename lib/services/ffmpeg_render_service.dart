@@ -17,7 +17,7 @@ class FfmpegRenderService {
     for (final s in plan.segments) {
       final file = File(s.sourcePath);
       if (!await file.exists()) throw FileSystemException('File sumber tidak ditemukan', s.sourcePath);
-      if (s.startMs < 0 || s.sourceStartMs < 0 || s.durationMs <= 0) throw FormatException('Posisi, trim, atau durasi klip \${s.clipId} tidak valid.');
+      if (s.startMs < 0 || s.sourceStartMs < 0 || s.durationMs <= 0) throw FormatException('Posisi, trim, atau durasi klip ${s.clipId} tidak valid.');
       sourcePaths.add(file.absolute.path);
     }
     if (outputPath.trim().isEmpty || sourcePaths.contains(File(outputPath).absolute.path)) {
@@ -30,11 +30,11 @@ class FfmpegRenderService {
     for (var i = 0; i < plan.segments.length; i++) {
       final s = plan.segments[i];
       if (!['video', 'image', 'audio', 'voiceover'].contains(s.kind)) {
-        throw UnsupportedError('Jenis klip \${s.kind} belum didukung.');
+        throw UnsupportedError('Jenis klip ${s.kind} belum didukung.');
       }
       indices[s.clipId] = i;
       if (s.kind == 'image') {
-        args.addAll(['-loop', '1', '-framerate', '\${plan.frameRate}', '-i', s.sourcePath]);
+        args.addAll(['-loop', '1', '-framerate', '${plan.frameRate}', '-i', s.sourcePath]);
       } else {
         args.addAll(['-ss', (s.sourceStartMs / 1000).toStringAsFixed(3),
           '-t', (s.durationMs / 1000).toStringAsFixed(3), '-i', s.sourcePath]);
@@ -43,17 +43,17 @@ class FfmpegRenderService {
 
     final filters = <String>[];
     final w = plan.outputWidth, h = plan.outputHeight;
-    filters.add('color=c=black:s=\${w}x\${h}:r=\${plan.frameRate}:d=\${(plan.durationMs / 1000).toStringAsFixed(3)}[base0]');
+    filters.add('color=c=black:s=${w}x${h}:r=${plan.frameRate}:d=${(plan.durationMs / 1000).toStringAsFixed(3)}[base0]');
     var base = 'base0';
     for (var i = 0; i < visuals.length; i++) {
       final s = visuals[i];
       final input = indices[s.clipId]!;
       final start = (s.startMs / 1000).toStringAsFixed(3);
       final end = ((s.startMs + s.durationMs) / 1000).toStringAsFixed(3);
-      final label = 'visual$i', next = 'base\${i + 1}';
-      filters.add('[$input:v:0]trim=duration=\${(s.durationMs / 1000).toStringAsFixed(3)},'
+      final label = 'visual$i', next = 'base${i + 1}';
+      filters.add('[$input:v:0]trim=duration=${(s.durationMs / 1000).toStringAsFixed(3)},'
         'setpts=PTS-STARTPTS,scale=$w:$h:force_original_aspect_ratio=decrease,'
-        'pad=$w:$h:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=\${plan.frameRate},format=yuv420p[$label]');
+        'pad=$w:$h:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${plan.frameRate},format=yuv420p[$label]');
       filters.add('[$base][$label]overlay=0:0:eof_action=pass:shortest=0:'
         "enable='between(t,$start,$end)'[$next]");
       base = next;
@@ -64,22 +64,22 @@ class FfmpegRenderService {
       final s = audios[i], input = indices[audios[i].clipId]!;
       final label = 'audio$i';
       final parts = <String>[
-        'atrim=duration=\${(s.durationMs / 1000).toStringAsFixed(3)}',
+        'atrim=duration=${(s.durationMs / 1000).toStringAsFixed(3)}',
         'asetpts=PTS-STARTPTS',
-        'volume=\${s.volume.toStringAsFixed(4)}',
+        'volume=${s.volume.toStringAsFixed(4)}',
       ];
-      if (s.fadeInMs > 0) parts.add('afade=t=in:st=0:d=\${(s.fadeInMs / 1000).toStringAsFixed(3)}');
+      if (s.fadeInMs > 0) parts.add('afade=t=in:st=0:d=${(s.fadeInMs / 1000).toStringAsFixed(3)}');
       if (s.fadeOutMs > 0) {
         final fadeStart = (s.durationMs - s.fadeOutMs) / 1000;
-        parts.add('afade=t=out:st=\${fadeStart.toStringAsFixed(3)}:d=\${(s.fadeOutMs / 1000).toStringAsFixed(3)}');
+        parts.add('afade=t=out:st=${fadeStart.toStringAsFixed(3)}:d=${(s.fadeOutMs / 1000).toStringAsFixed(3)}');
       }
-      parts.add('adelay=\${s.startMs}|\${s.startMs}');
-      filters.add('[$input:a:0]\${parts.join(',')}[$label]');
+      parts.add('adelay=${s.startMs}|${s.startMs}');
+      filters.add('[$input:a:0]${parts.join(',')}[$label]');
       audioLabels.add('[$label]');
     }
 
     if (audioLabels.length > 1) {
-      filters.add('\${audioLabels.join()}amix=inputs=\${audioLabels.length}:duration=longest:normalize=0[aout]');
+      filters.add('${audioLabels.join()}amix=inputs=${audioLabels.length}:duration=longest:normalize=0[aout]');
     }
     args.addAll(['-filter_complex', filters.join(';'), '-map', '[$base]']);
     if (audioLabels.length == 1) {
@@ -93,7 +93,7 @@ class FfmpegRenderService {
     args.addAll([
       '-t', (plan.durationMs / 1000).toStringAsFixed(3),
       '-c:v', 'libopenh264', '-b:v', _videoBitrate(w, h),
-      '-pix_fmt', 'yuv420p', '-r', '\${plan.frameRate}',
+      '-pix_fmt', 'yuv420p', '-r', '${plan.frameRate}',
       '-movflags', '+faststart', outputPath,
     ]);
 
@@ -104,7 +104,7 @@ class FfmpegRenderService {
     if (ReturnCode.isCancel(code)) throw StateError('Render dibatalkan.');
     if (!ReturnCode.isSuccess(code)) {
       final logs = await session.getOutput();
-      throw StateError('FFmpeg gagal membuat video. \${logs ?? ''}');
+      throw StateError('FFmpeg gagal membuat video. ${logs ?? ''}');
     }
     final output = File(outputPath);
     if (!await output.exists() || await output.length() == 0) {
@@ -118,7 +118,7 @@ class FfmpegRenderService {
 
   Future<void> cancel() async {
     final id = _sessionId;
-    if (id != null) { await FFmpegKit.cancel(id); _sessionId = null; }
+    if (id != null) { await FFmpegKit.cancel(); _sessionId = null; }
   }
 
   String _videoBitrate(int width, int height) {
