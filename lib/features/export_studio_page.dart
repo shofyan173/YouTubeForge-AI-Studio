@@ -154,8 +154,8 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
       const SizedBox(height: 10),
       DropdownButtonFormField<String>(
         value: _format, decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder()),
-        items: const ['MP4', 'MOV'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-        onChanged: _busy ? null : (v) => setState(() => _format = v ?? _format),
+        items: const [DropdownMenuItem(value: 'MP4', child: Text('MP4'))],
+        onChanged: _busy ? null : (v) => setState(() => _format = v ?? 'MP4'),
       ),
       const SizedBox(height: 10),
       DropdownButtonFormField<String>(
