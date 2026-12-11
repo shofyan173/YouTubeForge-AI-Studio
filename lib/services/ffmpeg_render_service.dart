@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
-import '../domain/studio_project.dart';
 import 'render_job_plan_service.dart';
 import 'subtitle_srt_encoder.dart';
 
