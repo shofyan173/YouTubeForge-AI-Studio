@@ -34,6 +34,16 @@ void main() {
     expect((square.width, square.height), (1080, 1080));
   });
 
+  test('rejects MOV while the current render backend is MP4-only', () {
+    final result = service.inspect(project(
+      assets: const [MediaAsset(id: 'v1', name: 'video.mp4', path: '/video.mp4', kind: MediaKind.video)],
+      clips: const [TimelineClip(id: 'c1', assetId: 'v1', track: 0, startMs: 0, durationMs: 1000)],
+      settings: const ExportSettings(format: 'MOV'),
+    ));
+    expect(result.canRender, isFalse);
+    expect(result.errors.any((error) => error.contains('hanya mendukung format MP4')), isTrue);
+  });
+
   test('reports empty timeline and missing asset references', () {
     final empty = service.inspect(project());
     expect(empty.canRender, isFalse);
