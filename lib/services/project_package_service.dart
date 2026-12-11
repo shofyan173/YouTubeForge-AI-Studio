@@ -134,25 +134,25 @@ class ProjectPackageService {
         if (path == null) throw FormatException('Referensi aset hilang: ${asset.name}');
         return MediaAsset(id: asset.id, name: asset.name, path: path, kind: asset.kind, durationMs: asset.durationMs, note: asset.note);
       }).toList();
-    final restored = StudioProject(
-      id: safeId,
-      title: project.title,
-      createdAt: project.createdAt,
-      updatedAt: DateTime.now(),
-      topic: project.topic,
-      script: project.script,
-      language: project.language,
-      aspectRatio: project.aspectRatio,
-      resolution: project.resolution,
-      assets: restoredAssets,
-      scenes: project.scenes,
-      timeline: project.timeline,
-      subtitles: project.subtitles,
-      characters: project.characters,
-      productAds: project.productAds,
-      thumbnail: project.thumbnail,
-      exportSettings: project.exportSettings,
-    );
+      final restored = StudioProject(
+        id: safeId,
+        title: project.title,
+        createdAt: project.createdAt,
+        updatedAt: DateTime.now(),
+        topic: project.topic,
+        script: project.script,
+        language: project.language,
+        aspectRatio: project.aspectRatio,
+        resolution: project.resolution,
+        assets: restoredAssets,
+        scenes: project.scenes,
+        timeline: project.timeline,
+        subtitles: project.subtitles,
+        characters: project.characters,
+        productAds: project.productAds,
+        thumbnail: project.thumbnail,
+        exportSettings: project.exportSettings,
+      );
       await _store.save(restored);
       return restored;
     } catch (_) {
@@ -168,7 +168,24 @@ class ProjectPackageService {
     throw const FormatException('Konten arsip tidak valid.');
   }
 
-  bool _unsafePath(String path) => path.startsWith('/') || path.contains('..') || path.contains('\\');
+  /// Rejects traversal and platform-specific absolute paths before extraction.
+  /// A trailing slash is allowed for ordinary ZIP directory entries.
+  static bool isSafeArchivePath(String path) {
+    if (path.isEmpty ||
+        path.startsWith('/') ||
+        path.startsWith(r'\\') ||
+        path.contains(r'\\') ||
+        path.contains('\u0000') ||
+        RegExp(r'^[a-zA-Z]:').hasMatch(path)) {
+      return false;
+    }
+    final normalized = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
+    if (normalized.isEmpty) return false;
+    return normalized.split('/').every((segment) =>
+        segment.isNotEmpty && segment != '.' && segment != '..');
+  }
+
+  bool _unsafePath(String path) => !isSafeArchivePath(path);
 
   String _safeFileName(String value) {
     final safe = value.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
