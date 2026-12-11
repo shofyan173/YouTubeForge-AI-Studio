@@ -92,7 +92,7 @@ class FfmpegRenderService {
     }
     args.addAll([
       '-t', (plan.durationMs / 1000).toStringAsFixed(3),
-      '-c:v', 'libopenh264', '-b:v', _videoBitrate(w, h),
+      '-c:v', 'libopenh264', '-b:v', _videoBitrate(w, h, plan.quality),
       '-pix_fmt', 'yuv420p', '-r', '${plan.frameRate}',
       '-movflags', '+faststart', outputPath,
     ]);
@@ -121,12 +121,17 @@ class FfmpegRenderService {
     if (id != null) { await FFmpegKit.cancel(); _sessionId = null; }
   }
 
-  String _videoBitrate(int width, int height) {
+  String _videoBitrate(int width, int height, String quality) {
     final pixels = width * height;
-    if (pixels >= 3840 * 2160) return '35M';
-    if (pixels >= 2560 * 1440) return '16M';
-    if (pixels >= 1920 * 1080) return '8M';
-    if (pixels >= 1280 * 720) return '5M';
-    return '2M';
+    final base = pixels >= 3840 * 2160 ? 35.0
+        : pixels >= 2560 * 1440 ? 16.0
+        : pixels >= 1920 * 1080 ? 8.0
+        : pixels >= 1280 * 720 ? 5.0 : 2.0;
+    final multiplier = switch (quality) {
+      'Standar' => 0.70,
+      'Maksimum' => 1.50,
+      _ => 1.0,
+    };
+    return '${(base * multiplier).round()}M';
   }
 }
