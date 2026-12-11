@@ -64,7 +64,7 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
       'Klip visual: ${r.videoClipCount} • klip audio: ${r.audioClipCount}',
       ...r.errors.map((e) => 'ERROR: $e'),
       ...r.warnings.map((w) => 'PERINGATAN: $w'),
-      'Batas render awal: satu klip visual pada detik 0, tanpa audio/subtitle, format MP4.',
+      'Renderer mendukung beberapa klip visual pada timeline dan mixing audio. Subtitle burn-in belum tersedia.',
     ].join('\n'));
   }
 
@@ -91,11 +91,8 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
     setState(() { _busy = true; _message = 'Memeriksa proyek...'; });
     try {
       final plan = RenderJobPlanService().create(p);
-      if (plan.format != 'MP4' || plan.segments.length != 1 ||
-          plan.segments.single.startMs != 0 ||
-          !['video', 'image'].contains(plan.segments.single.kind) ||
-          plan.subtitles.isNotEmpty) {
-        throw UnsupportedError('Render tahap ini hanya mendukung satu klip video/gambar pada detik 0, tanpa audio dan subtitle, format MP4.');
+      if (plan.format != 'MP4' || plan.subtitles.isNotEmpty) {
+        throw UnsupportedError('Renderer saat ini mendukung MP4. Subtitle burn-in belum tersedia; hapus subtitle dari timeline sebelum render.');
       }
       final base = p.title.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]+'), '_');
       final path = await FilePicker.platform.saveFile(
@@ -111,7 +108,7 @@ class _ExportStudioPageState extends State<ExportStudioPage> {
       if (!mounted) return;
       setState(() => _message = 'Sedang merender. Jangan tutup aplikasi...');
       await _store.save(p);
-      final output = await _renderer.renderSingleVisualClip(plan, outputPath: path);
+      final output = await _renderer.renderTimeline(plan, outputPath: path);
       final mb = (await File(output).length() / (1024 * 1024)).toStringAsFixed(2);
       if (mounted) setState(() => _message = 'Render selesai. File: $output\nUkuran: $mb MB');
     } catch (e) {
