@@ -54,11 +54,17 @@ class RenderSegment {
     required this.volume,
     required this.fadeInMs,
     required this.fadeOutMs,
+    this.sceneId,
+    this.cameraMotion = 'Diam',
+    this.motionIntensity = 0.5,
+    this.transition = 'Cut',
   });
 
   final String clipId, assetId, sourcePath, kind;
   final int track, startMs, sourceStartMs, durationMs, fadeInMs, fadeOutMs;
-  final double volume;
+  final double volume, motionIntensity;
+  final String? sceneId;
+  final String cameraMotion, transition;
 
   Map<String, Object?> toJson() => {
     'clipId': clipId,
@@ -72,6 +78,10 @@ class RenderSegment {
     'volume': volume,
     'fadeInMs': fadeInMs,
     'fadeOutMs': fadeOutMs,
+    'sceneId': sceneId,
+    'cameraMotion': cameraMotion,
+    'motionIntensity': motionIntensity,
+    'transition': transition,
   };
 }
 
@@ -90,6 +100,7 @@ class RenderJobPlanService {
     }
 
     final assets = {for (final asset in project.assets) asset.id: asset};
+    final scenes = {for (final scene in project.scenes) scene.id: scene};
     final clips = [...project.timeline]
       ..sort((a, b) {
         final trackOrder = a.track.compareTo(b.track);
@@ -115,6 +126,10 @@ class RenderJobPlanService {
         volume: clip.volume,
         fadeInMs: clip.fadeInMs,
         fadeOutMs: clip.fadeOutMs,
+        sceneId: clip.sceneId,
+        cameraMotion: scenes[clip.sceneId]?.cameraMotion ?? 'Diam',
+        motionIntensity: scenes[clip.sceneId]?.motionIntensity ?? 0.5,
+        transition: scenes[clip.sceneId]?.transition ?? 'Cut',
       );
     }).toList(growable: false);
 
