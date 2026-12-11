@@ -44,6 +44,37 @@ void main() {
     expect(result.errors.any((error) => error.contains('hanya mendukung format MP4')), isTrue);
   });
 
+  test('rejects duplicate clip IDs and duplicate asset IDs', () {
+    final duplicateClips = service.inspect(project(
+      assets: const [MediaAsset(id: 'v1', name: 'video.mp4', path: '/video.mp4', kind: MediaKind.video)],
+      clips: const [
+        TimelineClip(id: 'same', assetId: 'v1', track: 0, startMs: 0, durationMs: 1000),
+        TimelineClip(id: 'same', assetId: 'v1', track: 1, startMs: 1000, durationMs: 1000),
+      ],
+    ));
+    expect(duplicateClips.canRender, isFalse);
+    expect(duplicateClips.errors.any((e) => e.contains('ID unik')), isTrue);
+
+    final duplicateAssets = service.inspect(project(
+      assets: const [
+        MediaAsset(id: 'v1', name: 'first.mp4', path: '/first.mp4', kind: MediaKind.video),
+        MediaAsset(id: 'v1', name: 'second.mp4', path: '/second.mp4', kind: MediaKind.video),
+      ],
+      clips: const [TimelineClip(id: 'c1', assetId: 'v1', track: 0, startMs: 0, durationMs: 1000)],
+    ));
+    expect(duplicateAssets.canRender, isFalse);
+    expect(duplicateAssets.errors.any((e) => e.contains('ID aset duplikat')), isTrue);
+  });
+
+  test('rejects assets without a file path', () {
+    final result = service.inspect(project(
+      assets: const [MediaAsset(id: 'v1', name: 'video.mp4', path: ' ', kind: MediaKind.video)],
+      clips: const [TimelineClip(id: 'c1', assetId: 'v1', track: 0, startMs: 0, durationMs: 1000)],
+    ));
+    expect(result.canRender, isFalse);
+    expect(result.errors.any((e) => e.contains('tidak memiliki lokasi file')), isTrue);
+  });
+
   test('reports empty timeline and missing asset references', () {
     final empty = service.inspect(project());
     expect(empty.canRender, isFalse);

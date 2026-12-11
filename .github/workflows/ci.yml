@@ -2,7 +2,7 @@ name: YouTubeForge CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'shadow/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
