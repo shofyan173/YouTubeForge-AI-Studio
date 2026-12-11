@@ -74,3 +74,16 @@ GitHub Actions workflows are being established. The first CI run validates the F
 - GitHub Actions workflows and user guide
 
 These deliverables will only be marked complete after implementation and end-to-end testing.
+
+## Local video rendering (initial engine)
+
+The first FFmpeg integration targets one visual source clip (video or still image)
+and exports a local MP4. It deliberately rejects multi-clip timelines instead
+of silently omitting tracks. Audio mixing, transitions, motion effects, subtitle
+burn-in, thumbnail rendering, and long-form render queue support remain pending.
+
+The current FFmpeg dependency is the LGPL full variant (without the package's
+GPL-only codec bundle). FFmpeg and bundled third-party notices must accompany
+Windows distribution; review `licenses/` generated beside the Windows runner.
+The first renderer uses the bundled OpenH264 encoder and must be verified on
+Android and Windows release builds before being considered production-ready.
