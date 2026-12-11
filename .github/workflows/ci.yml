@@ -35,23 +35,67 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
-          gradle = next((p for p in candidates if p.exists()), None)
-          if gradle is None:
+
+          app_candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
+          app_gradle = next((p for p in app_candidates if p.exists()), None)
+          if app_gradle is None:
               raise SystemExit("Android app Gradle file not found")
-          text = gradle.read_text()
-          if gradle.suffix == ".kts":
-              text = text.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
-              text = text.replace("minSdk = flutter.minSdkVersion", "minSdk = 26")
-              text = text.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 36")
+
+          app_text = app_gradle.read_text()
+          if app_gradle.suffix == ".kts":
+              app_text = app_text.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
+              app_text = app_text.replace("minSdk = flutter.minSdkVersion", "minSdk = 26")
+              app_text = app_text.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 36")
+              if "compileSdk = 36" not in app_text:
+                  raise SystemExit("Could not set app compileSdk to 36")
           else:
-              text = text.replace("compileSdkVersion flutter.compileSdkVersion", "compileSdkVersion 36")
-              text = text.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 26")
-              text = text.replace("targetSdkVersion flutter.targetSdkVersion", "targetSdkVersion 36")
-          if "compileSdk = flutter.compileSdkVersion" in text or "compileSdkVersion flutter.compileSdkVersion" in text:
-              raise SystemExit("Failed to set compileSdk to 36")
-          gradle.write_text(text)
-          print(f"Configured {gradle}")
+              app_text = app_text.replace("compileSdkVersion flutter.compileSdkVersion", "compileSdkVersion 36")
+              app_text = app_text.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 26")
+              app_text = app_text.replace("targetSdkVersion flutter.targetSdkVersion", "targetSdkVersion 36")
+              if "compileSdkVersion 36" not in app_text:
+                  raise SystemExit("Could not set app compileSdkVersion to 36")
+          app_gradle.write_text(app_text)
+
+          # Some Flutter plugins declare their own compileSdk (for example 34).
+          # Raise every Android subproject to API 36 before AAR metadata checks run.
+          root_candidates = [Path("android/build.gradle.kts"), Path("android/build.gradle")]
+          root_gradle = next((p for p in root_candidates if p.exists()), None)
+          if root_gradle is None:
+              raise SystemExit("Android root Gradle file not found")
+
+          if root_gradle.suffix == ".kts":
+              block = """
+          subprojects {
+              afterEvaluate {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val sdkSetter = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "setCompileSdkVersion" && it.parameterTypes.size == 1
+                      }
+                      sdkSetter?.invoke(androidExtension, 36)
+                  }
+              }
+          }
+          """
+          else:
+              block = """
+          subprojects {
+              afterEvaluate { project ->
+                  def androidExtension = project.extensions.findByName("android")
+                  if (androidExtension != null) {
+                      def sdkSetter = androidExtension.class.methods.find {
+                          it.name == "setCompileSdkVersion" && it.parameterCount == 1
+                      }
+                      sdkSetter?.invoke(androidExtension, 36)
+                  }
+              }
+          }
+          """
+          root_text = root_gradle.read_text()
+          marker = "YOUTUBE_FORGE_FORCE_COMPILE_SDK_36"
+          if marker not in root_text:
+              root_gradle.write_text(root_text + "\\n// " + marker + "\\n" + block)
+          print(f"Configured app SDK in {app_gradle} and all Android subprojects in {root_gradle}")
           PY
       - name: Resolve packages
         run: flutter pub get
