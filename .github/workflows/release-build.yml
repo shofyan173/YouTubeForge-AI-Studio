@@ -51,8 +51,6 @@ jobs:
                   raise SystemExit("Could not set app compileSdkVersion to 36")
           app_gradle.write_text(app_text)
 
-          # Some Flutter plugins declare their own compileSdk (for example 34).
-          # Raise every Android subproject to API 36 before AAR metadata checks run.
           root_candidates = [Path("android/build.gradle.kts"), Path("android/build.gradle")]
           root_gradle = next((p for p in root_candidates if p.exists()), None)
           if root_gradle is None:
@@ -89,7 +87,7 @@ jobs:
           root_text = root_gradle.read_text()
           marker = "YOUTUBE_FORGE_FORCE_COMPILE_SDK_36"
           if marker not in root_text:
-              root_gradle.write_text(root_text + "\\n// " + marker + "\\n" + block)
+              root_gradle.write_text(root_text + "\n// " + marker + "\n" + block)
           print(f"Configured app SDK in {app_gradle} and all Android subprojects in {root_gradle}")
           PY
       - name: Resolve, analyze, and test
